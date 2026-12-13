@@ -59,7 +59,7 @@ export function StudentShell() {
         </Routes>
       </main>
       <InviteBanner />
-      <nav className="bottomnav">{NAV.slice(0, 6).map(n => <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => `navlink ${isActive ? 'active' : ''}`}><n.icon />{n.label.replace('My ', '')}</NavLink>)}</nav>
+      <nav className="bottomnav">{NAV.slice(0, 6).map(n => <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => `navlink ${isActive ? 'active' : ''}`}><n.icon />{n.label.replace('My ', '').replace('Game Zone', 'Games')}</NavLink>)}</nav>
     </>
   );
 }

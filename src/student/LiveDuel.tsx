@@ -157,14 +157,14 @@ function Duel({ code, role, game, onExit, to }: { code: string; role: 'host' | '
   );
 
   const board = (
-    <div className="row" style={{ justifyContent: 'center', gap: 'clamp(10px,4vw,40px)' }}>
+    <div className="duel-board">
       {[{ p: player, s: score, a: answers, me: true }, { p: oppInfo, s: oppScore, a: opp?.answers, me: false }].map((x, i) => <div key={i} style={{ display: 'contents' }}>
         {i === 1 && <div className="vs">VS</div>}
-        <div className="player-card" style={{ minWidth: 140 }}>
+        <div className="player-card">
           {x.p ? <Avatar s={x.p} size="lg" /> : <div className="avatar lg" style={{ opacity: .4 }}>?</div>}
-          <b>{x.p?.name ?? 'Waiting…'}{x.me && ' (you)'}</b>
+          <b>{x.p?.name ?? '…'}{x.me && ' (you)'}</b>
           <span className="score-badge" style={i ? { background: 'linear-gradient(135deg,#0ea5e9,#2563eb)' } : undefined}>{x.s}</span>
-          {total > 0 && <div style={{ width: 120 }}><div className="bar cyan"><i style={{ width: `${(progress(x.a) / total) * 100}%` }} /></div></div>}
+          {total > 0 && <div style={{ width: '100%', maxWidth: 120 }}><div className="bar cyan"><i style={{ width: `${(progress(x.a) / total) * 100}%` }} /></div></div>}
           {phase === 'question' && <span className="tiny">{x.a?.[qi] !== undefined ? '✅ answered' : '🤔 thinking…'}</span>}
         </div>
       </div>)}
@@ -181,7 +181,7 @@ function Duel({ code, role, game, onExit, to }: { code: string; role: 'host' | '
           {role === 'host' ? <>
             <h2>Waiting for your opponent…</h2>
             <p className="muted">An invite pops up on their screen when they're in Quiz Galaxy. They can also join with this code:</p>
-            <div className="row"><span className="score-badge" style={{ fontSize: 40, letterSpacing: 8, padding: '6px 22px' }}>{code.toUpperCase()}</span>
+            <div className="row"><span className="score-badge" style={{ fontSize: 'clamp(28px, 9vw, 40px)', letterSpacing: 6, padding: '6px 18px' }}>{code.toUpperCase()}</span>
               <button className="btn icon" aria-label="Copy code" onClick={() => navigator.clipboard?.writeText(code.toUpperCase()).catch(() => {})}><Copy size={16} /></button></div>
           </> : <><h2>Joining room {code.toUpperCase()}…</h2><p className="muted">{opp ? 'Connected! Get ready…' : 'Looking for the challenger. Make sure the code is right.'}</p></>}
           {kind === 'local' && <div className="demo-banner" style={{ maxWidth: 420 }}>🧪 Demo Mode has no live server, so this only connects to another tab in this same browser. Connect Supabase (see README) to play across two devices.</div>}

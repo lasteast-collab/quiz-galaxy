@@ -70,7 +70,7 @@ export function Unscramble({ word, clue, seconds, sound, onDone }: { word: strin
       <div className="q-prompt">“{clue}”</div>
       <div className="letters mb">{word.split('').map((_, k) => <div key={k} className="slot" style={{ borderColor: result === null ? undefined : result ? '#4ade80' : '#fb7185' }}>{guess[k] ?? (hint && k === 0 ? <span className="dim">{word[0]}</span> : '')}</div>)}</div>
       <div className="letters">{letters.map((l, i) => <button key={i} className={`letter ${picked.includes(i) ? 'used' : ''}`} onClick={() => tap(i)} disabled={result !== null}>{l.ch === ' ' ? '␣' : l.ch}</button>)}</div>
-      {result === null ? <div className="row mt" style={{ justifyContent: 'center' }}>
+      {result === null ? <div className="row wrap mt" style={{ justifyContent: 'center' }}>
         <button className="btn sm ghost" onClick={() => setPicked(p => p.slice(0, -1))}>⌫ Undo</button>
         <button className="btn sm ghost" onClick={() => setPicked([])}>Clear</button>
         <button className="btn sm" disabled={hint} onClick={() => setHint(true)}>💡 First letter</button>
