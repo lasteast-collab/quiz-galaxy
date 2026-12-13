@@ -47,7 +47,7 @@ function PinLogin() {
   return (
     <>
       {repo.mode === 'local' && <div className="demo-banner" style={{ maxWidth: 640 }}>🧪 <span><b>Demo Mode</b> — data is saved in this browser only. Connect Supabase (see README) for permanent, secure records and real AI.<br /><span className="tiny">Demo passcodes: Aya 1111 · Dareen 2222 · Mission Control 0000 — change yours any time in Profile (students) or Settings (teacher).</span></span></div>}
-      <div className="row wrap" style={{ justifyContent: 'center', gap: 16 }}>
+      <div className="who-row">
         {db.students.map(s => <button key={s.id} className={`who ${who === s.id ? 'on' : ''}`} onClick={() => { setWho(s.id); setPin(''); setErr(''); }}><Avatar s={s} size="lg" /><b style={{ fontSize: 20 }}>{s.name}</b><span className="tiny muted">Student</span></button>)}
       </div>
       {who && (

@@ -416,6 +416,10 @@ select.input option { background: #14104a; }
 .splash-bubble::after { left: 18px; }
 @media (max-width: 600px) { .splash { border-radius: 18px; width: 100%; } .splash-bubble { display: none; } }
 .who { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 22px 16px; border-radius: 24px; background: var(--glass); border: 1.5px solid var(--line); cursor: pointer; transition: all .2s; min-width: 150px; }
+.who-row { display: grid; grid-template-columns: repeat(2, minmax(0, 200px)); gap: 16px; justify-content: center; width: 100%; }
+.who-row .who { min-width: 0; }
+.who-row .who b { max-width: 100%; overflow-wrap: anywhere; text-align: center; }
+@media (max-width: 600px) { .who-row { gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 420px; } .who-row .who { padding: 14px 8px; gap: 6px; border-radius: 18px; } .who-row .avatar.lg { width: 72px; height: 72px; font-size: 40px; } .who-row .who b { font-size: 18px !important; } }
 .who:hover, .who.on { border-color: var(--cyan); box-shadow: 0 0 30px rgba(34,211,238,.3); transform: translateY(-3px); }
 .pin-dots { display: flex; gap: 12px; justify-content: center; }
 .pin-dots i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line2); }
