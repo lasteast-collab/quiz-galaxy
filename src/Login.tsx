@@ -8,13 +8,15 @@ import { Avatar } from './components/ui';
 export function Login() {
   return (
     <div className="login-wrap">
-      <div className="col" style={{ alignItems: 'center', gap: 18, width: 'min(900px, 100%)' }}>
+      <div className="login-main">
         <div className="splash">
-          <img src={`${import.meta.env.BASE_URL}home-splash.webp`} srcSet={`${import.meta.env.BASE_URL}home-splash-768.webp 768w, ${import.meta.env.BASE_URL}home-splash.webp 1280w`} sizes="(max-width: 800px) 100vw, 860px"
+          <img src={`${import.meta.env.BASE_URL}home-splash.webp`} srcSet={`${import.meta.env.BASE_URL}home-splash-768.webp 768w, ${import.meta.env.BASE_URL}home-splash.webp 1280w`} sizes="(max-width: 800px) 100vw, 1280px"
             alt="Quiz Galaxy — Explore. Learn. Conquer. Nova the alien waves hello in front of a glowing planet." width={1280} height={853} />
           <div className="bubble splash-bubble">Hi! I'm Nova 👽 Who's ready to explore? ✨</div>
         </div>
-        {repo.mode === 'supabase' ? <EmailLogin /> : <PinLogin />}
+        <div className="login-panel">
+          {repo.mode === 'supabase' ? <EmailLogin /> : <PinLogin />}
+        </div>
       </div>
     </div>
   );
