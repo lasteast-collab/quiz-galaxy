@@ -85,6 +85,7 @@ export const sfx = {
   start: () => { tone(G4, 0.14, { type: 'square', vol: 0.035 }); tone(G4, 0.14, { type: 'square', delay: 0.28, vol: 0.035 }); tone(C5 * 2, 0.35, { type: 'square', delay: 0.56, vol: 0.045 }); },
   win: () => { chord([C5, E5, G5, C6], 0.11, 0.24, { type: 'triangle', vol: 0.07 }); chord([E6], 0, 0.5, { type: 'triangle', delay: 0.48, vol: 0.06 }); sparkle(0.5, 10); },
   lose: () => chord([G4, E4, C4], 0.16, 0.26, { type: 'sine', vol: 0.06 }),
-  /** Nova the owl says hello */
+  /** Nova the alien says hello: a friendly "bee-doo-bee!" */
+  greet: () => { [880, 1175, 988, 1320].forEach((f, i) => tone(f, 0.11, { type: 'sine', slideTo: f * (i % 2 ? .85 : 1.15), delay: i * 0.09, vol: 0.07 })); sparkle(0.38, 3); },
   hoot: () => { tone(560, 0.22, { type: 'sine', slideTo: 470, vol: 0.08, attack: 0.04 }); tone(600, 0.32, { type: 'sine', slideTo: 480, delay: 0.28, vol: 0.08, attack: 0.05 }); },
 };

@@ -20,7 +20,7 @@ export function Home() {
   const games = db.games.filter(g => g.published && g.assignedTo.includes(st.id) && !g.isTemplate).slice(0, 4);
   const greeting = useMemo(() => {
     const h = new Date().getHours();
-    const opts = [`Explore. Learn. Conquer. Ready for today's mission?`, mission.claimed ? `Daily mission done — you're a star! ⭐` : `Your mission today: finish ${mission.goal} activities.`, streakAlive > 1 ? `🔥 ${streakAlive}-day streak — keep it alive!` : `Hoo-ray! Let's start a new learning streak! 🦉`];
+    const opts = [`Explore. Learn. Conquer. Ready for today's mission?`, mission.claimed ? `Daily mission done — you're a star! ⭐` : `Your mission today: finish ${mission.goal} activities.`, streakAlive > 1 ? `🔥 ${streakAlive}-day streak — keep it alive!` : `Let's start a new learning streak! 👽🚀`];
     return { hello: h < 12 ? 'Good morning' : h < 18 ? 'Welcome back' : 'Good evening', msg: opts[Math.floor(Date.now() / 60000) % opts.length] };
   }, [mission.claimed, streakAlive]);
 
@@ -50,7 +50,7 @@ export function Home() {
         <Link to="/u/subjects" className="tile t-purple"><span className="t-ico">📖</span><b>My Subjects</b><span>Study & Practice</span></Link>
         <Link to="/u/games" className="tile t-green"><span className="t-ico">🎮</span><b>Game Zone</b><span>Play & Compete</span></Link>
         <Link to="/u/progress" className="tile t-orange"><span className="t-ico">📊</span><b>My Progress</b><span>Track your growth</span></Link>
-        <Link to="/u/tutor" className="tile t-cyan"><span className="t-ico">🦉</span><b>AI Tutor</b><span>Get help</span></Link>
+        <Link to="/u/tutor" className="tile t-cyan"><span className="t-ico">👽</span><b>AI Tutor</b><span>Get help</span></Link>
       </section>
 
       <section className="grid g3">

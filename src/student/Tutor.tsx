@@ -29,7 +29,7 @@ export function TutorPage() {
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => { aiStatus().then(setStatus); }, []);
   useEffect(() => { end.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, [msgs, busy]);
-  useEffect(() => { setMsgs([{ role: 'assistant', content: topic ? `Hi ${me!.name}! 👋 I'm Nova, your owl tutor 🦉, here to help with **${topic.title}**. Ask me anything about it, or tap a quick action below.` : 'Choose a topic so I know what to help with!' }]); }, [topicId]);
+  useEffect(() => { setMsgs([{ role: 'assistant', content: topic ? `Hi ${me!.name}! 👋 I'm Nova, your alien tutor 👽, here to help with **${topic.title}**. Ask me anything about it, or tap a quick action below.` : 'Choose a topic so I know what to help with!' }]); }, [topicId]);
 
   const send = async (text: string) => {
     if (!text.trim() || busy || !topic) return;
@@ -48,7 +48,7 @@ export function TutorPage() {
   return (
     <div className="grid" style={{ gridTemplateColumns: 'minmax(0,1fr)', gap: 16 }}>
       <div className="row between wrap">
-        <div><h1>🦉 AI Tutor</h1><p className="muted">Answers come from your teacher's lessons for the topic you pick.</p></div>
+        <div><h1>👽 AI Tutor</h1><p className="muted">Answers come from your teacher's lessons for the topic you pick.</p></div>
         {status && (status.mode === 'live' ? <span className="chip ok">● AI connected</span> : <span className="chip warn" title={status.reason}>🧪 Demo mode — answers built from teacher notes</span>)}
       </div>
       <div className="grid" style={{ gridTemplateColumns: 'minmax(220px, 280px) minmax(0,1fr)', gap: 16 }} data-tutor>

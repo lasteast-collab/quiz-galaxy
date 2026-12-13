@@ -13,7 +13,7 @@ export function Login() {
           <Mascot size={110} />
           <div>
             <div className="brand" style={{ fontSize: 34 }}><Logo size={58} /><span>Quiz <span className="grad-text">Galaxy</span><small style={{ fontSize: 15 }}>Explore. Learn. Conquer.</small></span></div>
-            <div className="bubble mt-s" style={{ display: 'inline-block' }}>Hoo's ready to explore? 🦉✨</div>
+            <div className="bubble mt-s" style={{ display: 'inline-block' }}>Hi! I'm Nova 👽 Who's ready to explore? ✨</div>
           </div>
         </div>
         {repo.mode === 'supabase' ? <EmailLogin /> : <PinLogin />}

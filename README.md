@@ -110,7 +110,7 @@ How the AI behaves:
 
 ## 4. Implemented features
 
-**Foundation.** Teacher and two student accounts with no public registration. Supabase Auth with RLS, or a PIN-protected local demo. Responsive layouts: desktop sidebar for the Studio, top nav plus mobile bottom nav for students. Animated particle background, glassmorphism, neon gradients, and an animated SVG owl mascot (Nova).
+**Foundation.** Teacher and two student accounts with no public registration. Supabase Auth with RLS, or a PIN-protected local demo. Responsive layouts: desktop sidebar for the Studio, top nav plus mobile bottom nav for students. Animated particle background, glassmorphism, neon gradients, and an animated SVG alien mascot (Nova).
 
 **Content.**
 - Unlimited subjects: name, description, icon, cover image, colour. You can edit, duplicate (with topics and questions), archive, delete and reorder them.
@@ -148,7 +148,7 @@ How the AI behaves:
 - Taps, page changes and picking or dropping items
 - Matching pairs, correct and wrong answers, and timer ticks in the last 5 seconds
 - Unlocking doors, boss hits, wheel spins, streaks, missions, badges, level-ups and wins
-- Tapping Nova the owl makes her hoot
+- Tapping Nova the alien makes her say hello
 
 A speaker button in the top bar mutes everything for that viewer, and each game also has its own sound setting.
 

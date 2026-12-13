@@ -28,68 +28,96 @@ export function Particles() {
   return <canvas ref={ref} className="particles" aria-hidden />;
 }
 
-/** "Nova" — the happy, friendly futuristic owl mascot (pure SVG, animated with CSS). Tap her to say hi! */
+/** "Nova" — the friendly green space-explorer alien mascot (pure SVG, animated with CSS). Tap her to say hi! */
 export function Mascot({ size = 180, mood = 'happy', wave = true }: { size?: number; mood?: 'happy' | 'wow' | 'think' | 'sad'; wave?: boolean }) {
   const [boing, setBoing] = useState(0);
-  const look = mood === 'think' ? { x: -3, y: -5 } : { x: 1, y: 1 };
-  const pupil = mood === 'wow' ? 12 : 10.5;
-  const eye = (cx: number) => (
+  const look = mood === 'think' ? { x: -4, y: -6 } : { x: 2, y: 2 };
+  const iris = mood === 'wow' ? 15 : 13.5;
+  const eye = (cx: number, tilt: number) => (
     <g>
-      <circle cx={cx} cy="86" r="23" fill="#ffffff" />
-      <circle cx={cx} cy="86" r="23" fill="none" stroke="#7dd3fc" strokeWidth="2.5" opacity=".9" />
-      <g className="eye"><circle cx={cx + look.x} cy={86 + look.y} r={pupil + 3} fill="#4c1d95" /><circle cx={cx + look.x} cy={86 + look.y} r={pupil - 1} fill="#1e1036" /></g>
-      <circle cx={cx + look.x + 4.5} cy={86 + look.y - 5} r="4.6" fill="#fff" />
-      <circle cx={cx + look.x - 4} cy={86 + look.y + 5} r="2.2" fill="#fff" opacity=".9" />
+      <ellipse cx={cx} cy="84" rx="19" ry="23" transform={`rotate(${tilt} ${cx} 84)`} fill="#ffffff" />
+      <g className="eye">
+        <ellipse cx={cx + look.x} cy={86 + look.y} rx={iris} ry={iris + 3} fill="url(#al-iris)" />
+        <ellipse cx={cx + look.x} cy={87 + look.y} rx={iris - 6} ry={iris - 4} fill="#0b1240" />
+      </g>
+      <circle cx={cx + look.x + 5} cy={79 + look.y} r="5.5" fill="#fff" />
+      <circle cx={cx + look.x - 5} cy={93 + look.y} r="2.4" fill="#fff" opacity=".9" />
     </g>
   );
   const mouth = mood === 'wow'
-    ? <ellipse cx="100" cy="122" rx="7" ry="8" fill="#7f1d4f" />
+    ? <ellipse cx="102" cy="124" rx="8" ry="9" fill="#7f1d1d" />
     : mood === 'think'
-      ? <path d="M92 121 Q100 125 108 121" stroke="#7f1d4f" strokeWidth="3.5" fill="none" strokeLinecap="round" />
-      : <><path d="M86 116 Q100 134 114 116 Q100 122 86 116Z" fill="#7f1d4f" /><path d="M93 124 Q100 130 107 124 Q100 121 93 124Z" fill="#fb7185" /></>;
+      ? <path d="M92 122 Q102 127 112 121" stroke="#14532d" strokeWidth="3.5" fill="none" strokeLinecap="round" />
+      : <><path d="M84 114 Q103 140 122 113 Q103 121 84 114Z" fill="#7f1d1d" /><path d="M93 126 Q103 134 113 125 Q103 120 93 126Z" fill="#fb7185" /></>;
   return (
-    <svg className={`mascot ${boing % 2 ? 'boing' : boing ? 'boing2' : ''}`} width={size} height={size * 1.15} viewBox="0 0 200 230" role="img" aria-label="Nova the owl mascot — tap to say hi"
-      onClick={() => { sfx.hoot(); setBoing(b => b + 1); }} style={{ cursor: 'pointer' }}>
+    <svg className={`mascot ${boing % 2 ? 'boing' : boing ? 'boing2' : ''}`} width={size} height={size * 1.15} viewBox="0 0 200 230" role="img" aria-label="Nova the alien mascot — tap to say hi"
+      onClick={() => { sfx.greet(); setBoing(b => b + 1); }} style={{ cursor: 'pointer' }}>
       <defs>
-        <radialGradient id="ow-body" cx="40%" cy="28%"><stop offset="0" stopColor="#c4b5fd" /><stop offset=".55" stopColor="#8b5cf6" /><stop offset="1" stopColor="#5b21b6" /></radialGradient>
-        <radialGradient id="ow-belly" cx="50%" cy="30%"><stop offset="0" stopColor="#fdf4ff" /><stop offset="1" stopColor="#e9d5ff" /></radialGradient>
-        <linearGradient id="ow-wing" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#a78bfa" /><stop offset="1" stopColor="#6d28d9" /></linearGradient>
-        <radialGradient id="ow-face" cx="50%" cy="45%"><stop offset="0" stopColor="#ede9fe" /><stop offset="1" stopColor="#c4b5fd" /></radialGradient>
-        <filter id="ow-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" /></filter>
+        <radialGradient id="al-skin" cx="38%" cy="30%"><stop offset="0" stopColor="#d9f99d" /><stop offset=".55" stopColor="#84cc16" /><stop offset="1" stopColor="#4d7c0f" /></radialGradient>
+        <radialGradient id="al-iris" cx="45%" cy="35%"><stop offset="0" stopColor="#60a5fa" /><stop offset=".6" stopColor="#1d4ed8" /><stop offset="1" stopColor="#172554" /></radialGradient>
+        <radialGradient id="al-bulb" cx="35%" cy="30%"><stop offset="0" stopColor="#f7fee7" /><stop offset=".5" stopColor="#bef264" /><stop offset="1" stopColor="#65a30d" /></radialGradient>
+        <linearGradient id="al-suit" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#f1f5f9" /><stop offset="1" stopColor="#c7d2fe" /></linearGradient>
+        <linearGradient id="al-cup" x1="0" x2="1"><stop offset="0" stopColor="#e2e8f0" /><stop offset="1" stopColor="#94a3b8" /></linearGradient>
+        <filter id="al-glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.5" /></filter>
       </defs>
-      <ellipse cx="100" cy="222" rx="50" ry="6" fill="rgba(56,189,248,.25)" />
-      {/* antenna with a twinkling star */}
-      <path d="M100 34 Q98 22 104 14" stroke="#c4b5fd" strokeWidth="3" fill="none" strokeLinecap="round" />
-      <path d="M106 2 l2.6 5.4 5.8.8-4.2 4 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.2-4 5.8-.8z" fill="#fde047"><animate attributeName="opacity" values=".6;1;.6" dur="1.6s" repeatCount="indefinite" /></path>
-      <circle cx="106" cy="10" r="10" fill="#fde047" opacity=".3" filter="url(#ow-glow)" />
-      {/* soft rounded ear tufts */}
-      <path d="M48 58 Q34 30 46 18 Q66 30 76 46Z" fill="url(#ow-body)" />
-      <path d="M152 58 Q166 30 154 18 Q134 30 124 46Z" fill="url(#ow-body)" />
-      {/* body */}
-      <ellipse cx="100" cy="134" rx="72" ry="82" fill="url(#ow-body)" />
-      <ellipse cx="100" cy="160" rx="46" ry="50" fill="url(#ow-belly)" />
-      {[0, 1, 2].map(r => [0, 1].map(c => <path key={`${r}${c}`} d={`M${86 + c * 16 + (r % 2) * 8 - 4} ${146 + r * 15} q5 6 10 0`} stroke="#c4b5fd" strokeWidth="3" fill="none" strokeLinecap="round" />))}
-      <path d="M100 196 c-6-6-14-3-14 3 0 6 14 12 14 12s14-6 14-12c0-6-8-9-14-3z" fill="#f472b6" opacity=".85" />
-      {/* left wing hugging the belly */}
-      <path d="M32 116 Q12 158 42 194 Q60 168 54 124Z" fill="url(#ow-wing)" />
-      {/* right wing waving with a star */}
-      <g className={wave ? 'wave' : ''}>
-        <path d="M166 124 Q198 98 190 64 Q170 82 152 116Z" fill="url(#ow-wing)" />
-        <path d="M184 44 l3.4 7 7.6 1.1-5.5 5.3 1.3 7.6-6.8-3.6-6.8 3.6 1.3-7.6-5.5-5.3 7.6-1.1z" fill="#fde047" stroke="#f59e0b" strokeWidth="1.5" strokeLinejoin="round" />
+      <ellipse cx="100" cy="223" rx="48" ry="6" fill="rgba(56,189,248,.25)" />
+      {/* antennae with glowing tips */}
+      <path d="M78 46 Q66 22 54 12" stroke="#65a30d" strokeWidth="5" fill="none" strokeLinecap="round" />
+      <path d="M124 44 Q136 20 150 10" stroke="#65a30d" strokeWidth="5" fill="none" strokeLinecap="round" />
+      {[[52, 11], [152, 9]].map(([x, y], k) => <g key={k}>
+        <circle cx={x} cy={y} r="13" fill="#bef264" opacity=".55" filter="url(#al-glow)"><animate attributeName="opacity" values=".3;.75;.3" dur={`${1.6 + k * .4}s`} repeatCount="indefinite" /></circle>
+        <circle cx={x} cy={y} r="8.5" fill="url(#al-bulb)" />
+      </g>)}
+      {/* body: space suit */}
+      <path d="M62 150 Q58 136 74 132 L126 132 Q142 136 138 150 L142 204 Q100 214 58 204Z" fill="url(#al-suit)" />
+      <path d="M62 176 Q100 186 138 176 L140 190 Q100 200 60 190Z" fill="#1e3a8a" opacity=".85" />
+      <path d="M100 136 V204" stroke="#1e3a8a" strokeWidth="3" opacity=".35" />
+      <ellipse cx="100" cy="137" rx="30" ry="8" fill="#1e3a8a" />
+      <ellipse cx="100" cy="137" rx="30" ry="8" fill="none" stroke="#38bdf8" strokeWidth="2.5" />
+      <ellipse cx="100" cy="137" rx="30" ry="8" fill="none" stroke="#38bdf8" strokeWidth="6" opacity=".35" filter="url(#al-glow)" />
+      {/* star badge */}
+      <circle cx="80" cy="160" r="11" fill="#1e3a8a" stroke="#38bdf8" strokeWidth="2.5" />
+      <path d="M80 152.5 l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="#fde047" />
+      {/* boots */}
+      <rect x="70" y="204" width="24" height="14" rx="7" fill="#1e3a8a" /><rect x="106" y="204" width="24" height="14" rx="7" fill="#1e3a8a" />
+      <rect x="72" y="212" width="20" height="3" rx="1.5" fill="#38bdf8" opacity=".8" /><rect x="108" y="212" width="20" height="3" rx="1.5" fill="#38bdf8" opacity=".8" />
+      {/* left arm holding a glowing tablet */}
+      <path d="M140 152 Q158 166 150 184" stroke="url(#al-suit)" strokeWidth="16" fill="none" strokeLinecap="round" />
+      <g transform="rotate(-10 150 182)">
+        <rect x="132" y="166" width="38" height="46" rx="6" fill="#0f172a" stroke="#475569" strokeWidth="2.5" />
+        <rect x="137" y="171" width="28" height="36" rx="3" fill="#0c4a6e" />
+        <rect x="137" y="171" width="28" height="36" rx="3" fill="#38bdf8" opacity=".25" filter="url(#al-glow)" />
+        <path d="M140 184 l11-6 11 6-11 6z" fill="#7dd3fc" /><path d="M145 187 v6 q6 4 12 0 v-6" fill="#38bdf8" /><path d="M160 185 v7" stroke="#fde047" strokeWidth="1.6" /><circle cx="160" cy="193" r="1.6" fill="#fde047" />
       </g>
-      {/* face */}
-      <path d="M100 58 Q62 40 46 76 Q44 118 100 126 Q156 118 154 76 Q138 40 100 58Z" fill="url(#ow-face)" />
-      {mood !== 'think' && <><path d="M58 56 Q74 48 90 56" stroke="#5b21b6" strokeWidth="4" fill="none" strokeLinecap="round" /><path d="M110 56 Q126 48 142 56" stroke="#5b21b6" strokeWidth="4" fill="none" strokeLinecap="round" /></>}
-      {eye(76)}{eye(124)}
-      {/* rosy cheeks */}
-      <ellipse cx="56" cy="110" rx="10" ry="6.5" fill="#f9a8d4" opacity=".85" />
-      <ellipse cx="144" cy="110" rx="10" ry="6.5" fill="#f9a8d4" opacity=".85" />
-      {/* beak + smile */}
-      <path d="M93 103 Q100 99 107 103 L100 114Z" fill="#fbbf24" stroke="#f59e0b" strokeWidth="2" strokeLinejoin="round" />
+      <circle cx="134" cy="196" r="7" fill="url(#al-skin)" />
+      {/* right arm waving hello */}
+      <g className={wave ? 'wave' : ''}>
+        <path d="M64 152 Q36 146 24 126" stroke="url(#al-suit)" strokeWidth="16" fill="none" strokeLinecap="round" />
+        <path d="M27 133 Q24 127 20 126" stroke="#38bdf8" strokeWidth="3" fill="none" />
+        <g fill="url(#al-skin)" transform="translate(-12 8)">
+          <ellipse cx="32" cy="104" rx="13" ry="12" />
+          <rect x="16" y="84" width="7" height="18" rx="3.5" transform="rotate(-20 19 93)" />
+          <rect x="25" y="78" width="7" height="20" rx="3.5" transform="rotate(-6 28 88)" />
+          <rect x="34" y="78" width="7" height="20" rx="3.5" transform="rotate(8 37 88)" />
+          <rect x="42" y="88" width="7" height="16" rx="3.5" transform="rotate(30 45 96)" />
+        </g>
+      </g>
+      {/* head */}
+      <path d="M100 38 C142 38 160 66 158 96 C156 128 130 142 100 142 C70 142 44 128 42 96 C40 66 58 38 100 38Z" fill="url(#al-skin)" />
+      <circle cx="122" cy="52" r="5" fill="#65a30d" opacity=".45" /><circle cx="132" cy="60" r="3" fill="#65a30d" opacity=".45" /><circle cx="114" cy="46" r="3" fill="#65a30d" opacity=".4" />
+      {/* headphones */}
+      <path d="M46 92 Q44 34 100 30 Q156 34 154 92" stroke="#1e3a8a" strokeWidth="7" fill="none" strokeLinecap="round" />
+      {[[44, 98], [156, 98]].map(([x, y], k) => <g key={k}>
+        <ellipse cx={x} cy={y} rx="14" ry="18" fill="url(#al-cup)" stroke="#1e3a8a" strokeWidth="3" />
+        <circle cx={x} cy={y} r="8" fill="#0c4a6e" stroke="#38bdf8" strokeWidth="2.5" />
+        <circle cx={x} cy={y} r="9" fill="none" stroke="#38bdf8" strokeWidth="5" opacity=".45" filter="url(#al-glow)" />
+      </g>)}
+      {/* eyebrows */}
+      {mood !== 'think' && <><path d="M64 58 Q76 50 90 57" stroke="#3f6212" strokeWidth="4" fill="none" strokeLinecap="round" /><path d="M112 56 Q126 49 138 57" stroke="#3f6212" strokeWidth="4" fill="none" strokeLinecap="round" /></>}
+      {eye(77, -6)}{eye(124, 6)}
+      {/* cheeks + mouth */}
+      <ellipse cx="66" cy="114" rx="8" ry="5" fill="#f472b6" opacity=".45" /><ellipse cx="138" cy="114" rx="8" ry="5" fill="#f472b6" opacity=".45" />
       {mouth}
-      {/* feet */}
-      <path d="M80 212 l-6 8 M86 213 v9 M92 212 l6 8" stroke="#fbbf24" strokeWidth="4.5" strokeLinecap="round" />
-      <path d="M108 212 l-6 8 M114 213 v9 M120 212 l6 8" stroke="#fbbf24" strokeWidth="4.5" strokeLinecap="round" />
     </svg>
   );
 }
@@ -184,7 +212,7 @@ export function PageHead({ title, sub, children }: { title: ReactNode; sub?: Rea
   return <div className="page-head"><div><h1>{title}</h1>{sub && <p>{sub}</p>}</div>{children && <div className="row wrap">{children}</div>}</div>;
 }
 
-export const EMOJI_AVATARS = ['👩‍🚀', '🦄', '🐱', '🦊', '🐼', '🐯', '🦁', '🐸', '🐧', '🐙', '🦋', '🐲', '🦉', '👾', '🧚', '🧜‍♀️', '🦸‍♀️', '🧙‍♀️', '🌟', '🌈'];
+export const EMOJI_AVATARS = ['👩‍🚀', '🦄', '🐱', '🦊', '🐼', '🐯', '🦁', '🐸', '🐧', '🐙', '🦋', '🐲', '👽', '🦉', '👾', '🧚', '🧜‍♀️', '🦸‍♀️', '🧙‍♀️', '🌟', '🌈'];
 export const SUBJECT_ICONS = ['📘', '🧮', '🔭', '🌍', '🏛️', '🧪', '🎨', '🎵', '💻', '📐', '🌱', '🗣️', '✍️', '🕌', '✡️', '📜', '🧬', '⚽', '🗺️', '💡'];
 export const COLORS = ['#8b5cf6', '#a855f7', '#e14bd8', '#f43f5e', '#f59e0b', '#22c55e', '#10b981', '#22d3ee', '#3b82f6', '#6366f1'];
 

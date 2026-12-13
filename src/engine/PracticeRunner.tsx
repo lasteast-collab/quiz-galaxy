@@ -88,7 +88,7 @@ export function PracticeRunner({ cfg, onExit }: { cfg: RunConfig; onExit: () => 
           <div className="mt-s">
             {why === null && <button className="btn sm" onClick={async () => { setWhy('loading'); setWhy(await explainMistake(db, q, current.given)); }}><Sparkles size={15} /> Why was I wrong?</button>}
             {why === 'loading' && <span className="small muted">Thinking…</span>}
-            {why && why !== 'loading' && <div className="small mt-s">🦉 {why.text}{why.demo && <span className="tiny dim"> (demo mode – teacher's explanation)</span>}</div>}
+            {why && why !== 'loading' && <div className="small mt-s">👽 {why.text}{why.demo && <span className="tiny dim"> (demo mode – teacher's explanation)</span>}</div>}
           </div>
         )} />}
         {current && !isTest && <div className="row end mt"><button className="btn primary lg" onClick={() => next()} autoFocus>{i + 1 >= cfg.questions.length ? 'See results' : 'Next'} <ArrowRight size={18} /></button></div>}
