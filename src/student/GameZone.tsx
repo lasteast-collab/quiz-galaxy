@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Play } from 'lucide-react';
 import { useStore } from '../store';
-import { Avatar, Empty, PageHead } from '../components/ui';
+import { Avatar, Empty, InlineAvatar, PageHead } from '../components/ui';
 import { tmeta } from '../games/meta';
 import { GamePlayer, canDuo } from '../games/GamePlayer';
 import { bestScore, weeklyXp } from '../lib/analytics';
@@ -70,7 +70,7 @@ function Arena() {
       <div className="card">
         <h3>📜 Competition history</h3>
         {mine.length ? <div className="table-wrap"><table className="table"><thead><tr><th>Date</th><th>Game</th><th>Opponent</th><th>Score</th><th>Result</th></tr></thead><tbody>
-          {mine.slice(0, 20).map(a => { const opp = st.find(s => s.id === a.opponentId); const oppAct = battles.find(b => b.studentId === a.opponentId && b.refId === a.refId && Math.abs(b.at - a.at) < 60000); return <tr key={a.id}><td>{fmtDate(a.at)}</td><td>{a.title}</td><td>{opp?.avatar} {opp?.name}</td><td>{a.score}{oppAct ? ` – ${oppAct.score}` : ''}</td><td>{a.won ? <span className="chip ok">Won</span> : oppAct && oppAct.score === a.score ? <span className="chip">Tie</span> : <span className="chip">Good game</span>}</td></tr>; })}
+          {mine.slice(0, 20).map(a => { const opp = st.find(s => s.id === a.opponentId); const oppAct = battles.find(b => b.studentId === a.opponentId && b.refId === a.refId && Math.abs(b.at - a.at) < 60000); return <tr key={a.id}><td>{fmtDate(a.at)}</td><td>{a.title}</td><td>{opp && <InlineAvatar a={opp.avatar} />} {opp?.name}</td><td>{a.score}{oppAct ? ` – ${oppAct.score}` : ''}</td><td>{a.won ? <span className="chip ok">Won</span> : oppAct && oppAct.score === a.score ? <span className="chip">Tie</span> : <span className="chip">Good game</span>}</td></tr>; })}
         </tbody></table></div> : <p className="small muted">Challenge your friend in any 👥 game to start your history.</p>}
       </div>
     </div>

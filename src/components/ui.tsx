@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type CSSProperties } from 'react';
 import { X } from 'lucide-react';
 import type { Student } from '../types';
 
@@ -117,8 +117,34 @@ export function Modal({ title, onClose, children, wide, footer }: { title: React
   );
 }
 
+/** Illustrated avatars live in public/avatars; a student's avatar is either "img:<name>" or an emoji. */
+export const AVATAR_IMAGES = [...Array.from({ length: 20 }, (_, i) => `img:calm-${String(i + 1).padStart(2, '0')}`), ...Array.from({ length: 20 }, (_, i) => `img:fun-${String(i + 1).padStart(2, '0')}`)];
+export const avatarUrl = (a: string) => a.startsWith('img:') ? `${import.meta.env.BASE_URL}avatars/${a.slice(4)}.webp` : null;
+
 export function Avatar({ s, size = '' }: { s: Pick<Student, 'avatar' | 'color'>; size?: '' | 'sm' | 'lg' | 'xl' }) {
-  return <div className={`avatar ${size}`} style={{ '--c': s.color } as CSSProperties}>{s.avatar}</div>;
+  const url = avatarUrl(s.avatar);
+  return <div className={`avatar ${size} ${url ? 'has-img' : ''}`} style={{ '--c': s.color } as CSSProperties}>{url ? <img src={url} alt="" draggable={false} /> : s.avatar}</div>;
+}
+
+/** Small avatar inside a line of text. */
+export function InlineAvatar({ a }: { a: string }) {
+  const url = avatarUrl(a);
+  return url ? <img className="av-inline" src={url} alt="" /> : <>{a}</>;
+}
+
+/** Choose an illustrated avatar (or a fun emoji). */
+export function AvatarPicker({ value, onChange }: { value: string; onChange: (a: string) => void }) {
+  const [tab, setTab] = useState<'calm' | 'fun' | 'emoji'>(value.startsWith('img:fun') ? 'fun' : 'calm');
+  const list = tab === 'emoji' ? EMOJI_AVATARS : AVATAR_IMAGES.filter(a => a.startsWith(`img:${tab}`));
+  return (
+    <div className="col" style={{ gap: 10 }}>
+      <div className="tabs" style={{ margin: 0 }}>{([['calm', '🙂 Portraits'], ['fun', '😜 Funny faces'], ['emoji', '✨ Emoji']] as const).map(([k, l]) => <button type="button" key={k} className={`tab ${tab === k ? 'on' : ''}`} onClick={() => setTab(k)}>{l}</button>)}</div>
+      <div className="avatar-grid">{list.map(a => { const url = avatarUrl(a); return (
+        <button type="button" key={a} className={`avatar-pick ${value === a ? 'on' : ''}`} onClick={() => onChange(a)} aria-label={url ? 'Avatar picture' : a} aria-pressed={value === a}>
+          {url ? <img src={url} alt="" loading="lazy" /> : <span>{a}</span>}
+        </button>); })}</div>
+    </div>
+  );
 }
 
 export function Ring({ value, label, color, size = 130 }: { value: number; label?: ReactNode; color?: string; size?: number }) {

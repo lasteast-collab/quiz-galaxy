@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { type GameProps, QuestionPanel, Scoreboard, usePlayers, pointsFor, NotEnough, useGameClock } from './engine';
-import { Avatar } from '../components/ui';
+import { Avatar, InlineAvatar } from '../components/ui';
 import { sfx } from '../lib/sound';
 import { shuffle, fmtTime } from '../lib/util';
 import type { Question } from '../types';
@@ -44,12 +44,12 @@ export function KnowledgeRace({ game, deck, players, onDone }: GameProps) {
       <div className="hud"><span className="hud-pill">🏁 First to {goal} correct</span><ClockPill left={left} /></div>
       {players.map((p, k) => (
         <div key={p.id} className="track" style={{ borderColor: k === pi && players.length > 1 ? 'var(--cyan)' : undefined }}>
-          <span className="lane-name">{p.avatar} {p.name} · {P.scores[k]} pts</span>
+          <span className="lane-name"><InlineAvatar a={p.avatar} /> {p.name} · {P.scores[k]} pts</span>
           <span className="car" style={{ left: `calc(${(pos[k] / goal) * 88 + 6}%)` }}>{cars[k]}</span>
           <div className="finish" />
         </div>
       ))}
-      <QuestionPanel key={i} q={q} game={game} compact label={players.length > 1 && <b>{players[pi].avatar} {players[pi].name}'s turn</b>}
+      <QuestionPanel key={i} q={q} game={game} compact label={players.length > 1 && <b><InlineAvatar a={players[pi].avatar} /> {players[pi].name}'s turn</b>}
         onResolved={(c, l) => {
           P.add(pi, q, c, pointsFor(game, q, c, l));
           const np = pos.map((v, k) => k === pi && c ? v + 1 : v); setPos(np);
@@ -119,7 +119,7 @@ export function BossBattle({ game, deck, players, onDone }: GameProps) {
           <div><div className="row between small"><b>Team HP</b><span>{heroHp} / {heroMax}</span></div><div className="hp me"><i style={{ width: `${(heroHp / heroMax) * 100}%` }} /></div></div>
         </div>
       </div>
-      <QuestionPanel key={i} q={q} game={game} compact label={<b>{players.length > 1 ? `${players[pi].avatar} ${players[pi].name} attacks!` : `Attack ${i + 1}`}</b>}
+      <QuestionPanel key={i} q={q} game={game} compact label={<b>{players.length > 1 ? <><InlineAvatar a={players[pi].avatar} /> {players[pi].name} attacks!</> : `Attack ${i + 1}`}</b>}
         onResolved={(c, l) => {
           P.add(pi, q, c, pointsFor(game, q, c, l));
           let nh = hp, nhero = heroHp;

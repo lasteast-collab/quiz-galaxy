@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Download } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { useStore } from '../store';
-import { Avatar, PageHead } from '../components/ui';
+import { Avatar, InlineAvatar, PageHead } from '../components/ui';
 import { StudentStats } from '../components/StudentStats';
 import { subjectAccuracy, topicStats, totals, weakTopics, weeklyXp, xpByDay } from '../lib/analytics';
 import { downloadFile, toCsv, todayStr } from '../lib/util';
@@ -35,7 +35,7 @@ export function AnalyticsPage() {
       <PageHead title="Student Analytics" sub="Compare both students or dive into one.">
         <button className="btn" onClick={() => exportReport(db)}><Download size={16} /> Export report (CSV)</button>
       </PageHead>
-      <div className="tabs"><button className={`tab ${sel === 'compare' ? 'on' : ''}`} onClick={() => setSel('compare')}>⚖️ Compare</button>{st.map(s => <button key={s.id} className={`tab ${sel === s.id ? 'on' : ''}`} onClick={() => setSel(s.id)}>{s.avatar} {s.name}</button>)}</div>
+      <div className="tabs"><button className={`tab ${sel === 'compare' ? 'on' : ''}`} onClick={() => setSel('compare')}>⚖️ Compare</button>{st.map(s => <button key={s.id} className={`tab ${sel === s.id ? 'on' : ''}`} onClick={() => setSel(s.id)}><InlineAvatar a={s.avatar} /> {s.name}</button>)}</div>
       {sel === 'compare' ? <div className="col" style={{ gap: 16 }}>
         <div className="card table-wrap"><table className="table"><thead><tr><th>Metric</th>{st.map(s => <th key={s.id}><div className="row"><Avatar s={s} size="sm" />{s.name}</div></th>)}</tr></thead><tbody>
           {([['Level', s => levelFor(s.xp)], ['Total XP', s => s.xp], ['XP this week', s => weeklyXp(db, s.id)], ['Streak', s => `${s.streak} 🔥`], ['Accuracy', s => `${totals(db, s.id).acc}%`], ['Questions answered', s => totals(db, s.id).answered], ['Correct / incorrect', s => `${totals(db, s.id).correct} / ${totals(db, s.id).wrong}`], ['Time learning', s => `${totals(db, s.id).minutes} min`], ['Games played', s => totals(db, s.id).games], ['Tests taken', s => totals(db, s.id).tests], ['Badges', s => s.badges.length], ['Needs practice', s => weakTopics(db, s.id, 3).map(w => w.topic.title).join(', ') || '—']] as [string, (s: typeof st[0]) => string | number][]).map(([l, f]) => <tr key={l}><td className="muted">{l}</td>{st.map(s => <td key={s.id}><b>{f(s)}</b></td>)}</tr>)}

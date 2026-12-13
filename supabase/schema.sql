@@ -81,7 +81,7 @@ create policy activity_teacher on public.activity for all to authenticated using
 -- The two student profiles (ids must match profiles.student_id below)
 insert into public.students (id, data) values
   ('st_1', '{"id":"st_1","name":"Aya","avatar":"👩‍🚀","color":"#a855f7","pin":"","xp":0,"badges":[],"streak":0}'),
-  ('st_2', '{"id":"st_2","name":"Darine","avatar":"🦄","color":"#22d3ee","pin":"","xp":0,"badges":[],"streak":0}')
+  ('st_2', '{"id":"st_2","name":"Dareen","avatar":"🦄","color":"#22d3ee","pin":"","xp":0,"badges":[],"streak":0}')
 on conflict (id) do nothing;
 
 -- ── After creating the 3 users in Authentication → Users, link them (replace the emails): ──
@@ -90,5 +90,5 @@ on conflict (id) do nothing;
 --   union all
 --   select id, 'student', 'st_1' from auth.users where email = 'aya@example.com'
 --   union all
---   select id, 'student', 'st_2' from auth.users where email = 'darine@example.com'
+--   select id, 'student', 'st_2' from auth.users where email = 'dareen@example.com'
 -- on conflict (user_id) do update set role = excluded.role, student_id = excluded.student_id;

@@ -26,6 +26,7 @@ export interface Repo {
   clearActivity(studentId: string): Promise<void>;
   replaceAll(db: Db): Promise<void>;
   accessToken?(): Promise<string | null>;
+  changePassword?(newPassword: string): Promise<void>;
 }
 
 // ───────────────────────── Local (demo) ─────────────────────────
@@ -53,16 +54,21 @@ export class LocalRepo implements Repo {
   async signInLocal(role: 'teacher' | 'student', pin: string, studentId?: string, db?: Db): Promise<Session> {
     const d = db ?? await this.load();
     if (role === 'teacher') {
-      if (pin !== d.settings.teacherPin) throw new Error('Wrong teacher PIN');
+      if (pin !== d.settings.teacherPin) throw new Error('Wrong teacher passcode');
       const s: Session = { role: 'teacher' }; sSet(s); return s;
     }
     const st = d.students.find(x => x.id === studentId);
-    if (!st || st.pin !== pin) throw new Error('Wrong PIN');
+    if (!st || st.pin !== pin) throw new Error('Wrong passcode');
     const s: Session = { role: 'student', studentId: st.id }; sSet(s); return s;
   }
   async signOut() { sSet(null); }
   async load() {
-    if (!this.db) { this.db = (await readLocal()) ?? makeSeed(); await writeLocal(this.db); }
+    if (!this.db) {
+      this.db = (await readLocal()) ?? makeSeed();
+      // Migration: the second student was renamed from "Darine" to "Dareen".
+      const st2 = this.db.students.find(s => s.id === 'st_2'); if (st2?.name === 'Darine') st2.name = 'Dareen';
+      await writeLocal(this.db);
+    }
     return structuredClone(this.db);
   }
   private async mutate(fn: (db: Db) => void) { const db = this.db ?? await this.load(); fn(db); this.db = db; await writeLocal(db); }
@@ -101,6 +107,7 @@ export class SupabaseRepo implements Repo {
     return s;
   }
   async signOut() { await this.sb.auth.signOut(); }
+  async changePassword(newPassword: string) { const { error } = await this.sb.auth.updateUser({ password: newPassword }); if (error) throw new Error(error.message); }
   async accessToken() { const { data } = await this.sb.auth.getSession(); return data.session?.access_token ?? null; }
 
   async load(): Promise<Db> {

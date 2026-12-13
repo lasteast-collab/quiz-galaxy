@@ -2,6 +2,7 @@ import { askConfirm } from '../components/confirm';
 import { useEffect, useState } from 'react';
 import { Download, Upload, RefreshCw } from 'lucide-react';
 import { useStore } from '../store';
+import { ChangePasscode } from '../components/ChangePasscode';
 import { repo } from '../data/repo';
 import { Field, PageHead } from '../components/ui';
 import { TEMPLATES } from '../games/meta';
@@ -33,8 +34,7 @@ export function SettingsPage() {
         <div className="card col">
           <h3>👩‍🏫 Teacher</h3>
           <Field label="Display name"><input className="input" value={s.teacherName} onChange={e => set({ teacherName: e.target.value })} /></Field>
-          {repo.mode === 'local' && <Field label="Teacher PIN (4 digits)"><input className="input" inputMode="numeric" maxLength={4} value={s.teacherPin} onChange={e => set({ teacherPin: e.target.value.replace(/\D/g, '') })} /></Field>}
-          <button className="btn primary" style={{ alignSelf: 'flex-start' }} disabled={repo.mode === 'local' && !/^\d{4}$/.test(s.teacherPin)} onClick={async () => { await saveSettings(s); toast('Settings saved'); }}>Save settings</button>
+          <button className="btn primary" style={{ alignSelf: 'flex-start' }} onClick={async () => { await saveSettings({ ...s, teacherPin: db.settings.teacherPin }); toast('Settings saved'); }}>Save settings</button>
         </div>
         <div className="card col">
           <h3>🤖 AI integration</h3>
@@ -42,14 +42,15 @@ export function SettingsPage() {
           <button className="btn sm" style={{ alignSelf: 'flex-start' }} onClick={() => aiStatus(true).then(setAi)}><RefreshCw size={14} /> Re-check connection</button>
           <label className="check"><input type="checkbox" checked={s.aiEnabled} onChange={e => set({ aiEnabled: e.target.checked })} /> Use the live AI model when available</label>
           <label className="check"><input type="checkbox" checked={s.aiRequireSources} onChange={e => set({ aiRequireSources: e.target.checked })} /> Only answer/generate when the topic has teacher materials (recommended)</label>
-          <button className="btn primary" style={{ alignSelf: 'flex-start' }} onClick={async () => { await saveSettings(s); toast('Settings saved'); }}>Save AI settings</button>
+          <button className="btn primary" style={{ alignSelf: 'flex-start' }} onClick={async () => { await saveSettings({ ...s, teacherPin: db.settings.teacherPin }); toast('Settings saved'); }}>Save AI settings</button>
         </div>
       </div>
+      <div className="card"><ChangePasscode who="teacher" /></div>
       <div className="card col">
         <h3>⚔️ Competition</h3>
         <p className="small muted">Which game types may be played two-player. Each game can also switch competition off in the Galaxy Game Lab.</p>
         <div className="row wrap">{TEMPLATES.filter(t => t.supportsDuo).map(t => <button key={t.id} className={`chip chip-btn ${s.competitionTemplates.includes(t.id) ? 'on' : ''}`} onClick={() => set({ competitionTemplates: s.competitionTemplates.includes(t.id) ? s.competitionTemplates.filter(x => x !== t.id) : [...s.competitionTemplates, t.id] })}>{t.icon} {t.name}</button>)}</div>
-        <button className="btn primary" style={{ alignSelf: 'flex-start' }} onClick={async () => { await saveSettings(s); toast('Saved'); }}>Save</button>
+        <button className="btn primary" style={{ alignSelf: 'flex-start' }} onClick={async () => { await saveSettings({ ...s, teacherPin: db.settings.teacherPin }); toast('Saved'); }}>Save</button>
       </div>
       <div className="card col">
         <h3>💾 Backup & export</h3>

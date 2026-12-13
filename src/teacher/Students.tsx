@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { RotateCcw, Award } from 'lucide-react';
 import { useStore } from '../store';
 import { repo } from '../data/repo';
-import { Avatar, COLORS, EMOJI_AVATARS, Field, Modal, PageHead } from '../components/ui';
+import { Avatar, AvatarPicker, COLORS, Field, Modal, PageHead } from '../components/ui';
 import { BADGES, levelProgress } from '../lib/xp';
 import type { Student } from '../types';
 
@@ -19,7 +19,7 @@ export function StudentsPage() {
       <div className="grid g2">
         {db.students.map(s => { const lp = levelProgress(s.xp); return (
           <div key={s.id} className="card glow">
-            <div className="row"><Avatar s={s} size="xl" /><div className="grow"><h2>{s.name}</h2><p className="small muted">{s.bio || 'No bio yet'}</p><div className="row wrap mt-s"><span className="chip violet">Level {lp.level}</span><span className="chip">{s.xp} XP</span><span className="chip">🔥 {s.streak}</span>{repo.mode === 'local' && <span className="chip">PIN {s.pin}</span>}</div></div></div>
+            <div className="row"><Avatar s={s} size="xl" /><div className="grow"><h2>{s.name}</h2><p className="small muted">{s.bio || 'No bio yet'}</p><div className="row wrap mt-s"><span className="chip violet">Level {lp.level}</span><span className="chip">{s.xp} XP</span><span className="chip">🔥 {s.streak}</span>{repo.mode === 'local' && <span className="chip">🔑 Passcode {s.pin}</span>}</div></div></div>
             <div className="mt"><b className="small">Badges</b><div className="row wrap mt-s" style={{ gap: 6 }}>{BADGES.map(b => { const has = s.badges.some(x => x.id === b.id); return <button key={b.id} title={`${b.name}: ${b.desc}. Click to ${has ? 'remove' : 'award'}.`} className={`chip chip-btn ${has ? 'on' : ''}`} style={{ opacity: has ? 1 : .5 }} onClick={() => { saveStudent({ ...s, badges: has ? s.badges.filter(x => x.id !== b.id) : [...s.badges, { id: b.id, at: Date.now() }] }); toast(has ? `Removed ${b.name}` : `Awarded ${b.icon} ${b.name}`); }}>{b.icon} {b.name}</button>; })}</div></div>
             <div className="row wrap mt">
               <button className="btn" onClick={() => setEdit(s)}>✏️ Edit profile</button>
@@ -30,8 +30,8 @@ export function StudentsPage() {
       </div>
       {edit && <Modal title={`Edit ${edit.name}`} onClose={() => setEdit(null)} footer={<button className="btn primary" disabled={!edit.name.trim() || (repo.mode === 'local' && !/^\d{4}$/.test(edit.pin))} onClick={async () => { await saveStudent(edit); toast('Saved'); setEdit(null); }}>Save</button>}>
         <div className="col">
-          <div className="grid g2"><Field label="Name"><input className="input" value={edit.name} onChange={e => setEdit({ ...edit, name: e.target.value })} /></Field>{repo.mode === 'local' && <Field label="4-digit PIN"><input className="input" inputMode="numeric" maxLength={4} value={edit.pin} onChange={e => setEdit({ ...edit, pin: e.target.value.replace(/\D/g, '') })} /></Field>}</div>
-          <Field label="Avatar"><div className="row wrap" style={{ gap: 6 }}>{EMOJI_AVATARS.map(a => <button key={a} className={`btn icon ${edit.avatar === a ? 'primary' : ''}`} style={{ fontSize: 20 }} onClick={() => setEdit({ ...edit, avatar: a })}>{a}</button>)}</div></Field>
+          <div className="grid g2"><Field label="Name"><input className="input" value={edit.name} onChange={e => setEdit({ ...edit, name: e.target.value })} /></Field>{repo.mode === 'local' && <Field label="Passcode (4 digits) — set a new one if forgotten"><input className="input" inputMode="numeric" maxLength={4} value={edit.pin} onChange={e => setEdit({ ...edit, pin: e.target.value.replace(/\D/g, '') })} /></Field>}</div>
+          <div className="field"><span>Avatar</span><AvatarPicker value={edit.avatar} onChange={a => setEdit({ ...edit, avatar: a })} /></div>
           <Field label="Colour"><div className="row wrap">{COLORS.map(c => <button key={c} aria-label={c} onClick={() => setEdit({ ...edit, color: c })} style={{ width: 30, height: 30, borderRadius: '50%', background: c, border: edit.color === c ? '3px solid #fff' : 0 }} />)}</div></Field>
           <Field label="Bio"><input className="input" value={edit.bio ?? ''} onChange={e => setEdit({ ...edit, bio: e.target.value })} /></Field>
         </div>

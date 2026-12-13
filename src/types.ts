@@ -113,7 +113,7 @@ export interface Game {
 export interface Student {
   id: ID;
   name: string;
-  avatar: string; // emoji
+  avatar: string; // emoji, or "img:<name>" for an illustrated avatar in public/avatars
   color: string;
   pin: string; // local demo mode only
   bio?: string;

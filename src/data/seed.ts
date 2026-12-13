@@ -64,7 +64,7 @@ export function makeSeed(): Db {
     },
     students: [
       { id: 'st_1', name: 'Aya', avatar: '👩‍🚀', color: '#a855f7', pin: '1111', xp: 0, badges: [], streak: 0 },
-      { id: 'st_2', name: 'Darine', avatar: '🦄', color: '#22d3ee', pin: '2222', xp: 0, badges: [], streak: 0 },
+      { id: 'st_2', name: 'Dareen', avatar: '🦄', color: '#22d3ee', pin: '2222', xp: 0, badges: [], streak: 0 },
     ],
     subjects: [
       { id: 's_en', name: 'English', description: 'Vocabulary, grammar and reading skills.', icon: '📘', color: '#8b5cf6', order: 0, createdAt: now },

@@ -8,7 +8,7 @@ import { buildDeck, buildVocab, type Player, type PlayerResult, type GameProps }
 import { QuizBattle, KnowledgeRace, Survival, BossBattle, EscapeRoom } from './questionGames';
 import { MemoryMatch, WordMaster, LuckyWheel, BrainJeopardy, MysteryChallenge } from './boardGames';
 import { useFinish, type FinishResult } from '../engine/finish';
-import { Avatar, Confetti, Mascot } from '../components/ui';
+import { Avatar, Confetti, InlineAvatar, Mascot } from '../components/ui';
 import { setSoundEnabled, sfx } from '../lib/sound';
 
 export function canDuo(db: Db, g: Game) {
@@ -91,7 +91,7 @@ export function GamePlayer({ game, onExit, preview }: { game: Game; onExit: () =
         <div className="col">
           {game.settings.mode !== 'duo' || !duoAllowed ? <button className="btn primary lg block" onClick={() => setPlayers([self])}><User /> Play solo</button> : null}
           {duoAllowed && (preview ? [{ id: 'preview2', name: 'Player 2', avatar: '🎮', color: '#0ea5e9' }] : others).map(o => (
-            <button key={o.id} className="btn hot lg block" onClick={() => setPlayers([self, o])}><Users /> Challenge {o.name} {o.avatar}</button>
+            <button key={o.id} className="btn hot lg block" onClick={() => setPlayers([self, o])}><Users /> Challenge {o.name} <InlineAvatar a={o.avatar} /></button>
           ))}
           {duoAllowed && <p className="small muted" style={{ textAlign: 'center' }}>Two-player games are played on this device, taking turns. Hand over the screen when it says “Your turn!”.</p>}
           {!duoAllowed && game.settings.mode !== 'single' && m.supportsDuo && <p className="tiny dim" style={{ textAlign: 'center' }}>Your teacher has set this game to solo play.</p>}

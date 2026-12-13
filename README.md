@@ -21,7 +21,8 @@ npm run dev        # open http://localhost:5173
 With no Supabase credentials the app runs in **Demo Mode**:
 
 - Data is stored in **this browser only** (IndexedDB). It is clearly labelled in the UI.
-- Sign in with PINs: **Aya 1111 · Darine 2222 · Teacher 0000**. Change them in *Mission Control → Manage Students / Settings*.
+- Sign in with passcodes: **Aya 1111 · Dareen 2222 · Teacher 0000**.
+- **Change a passcode:** students go to *Profile → Change passcode*; the teacher goes to *Mission Control → Settings → Change passcode*. Both must type the current passcode first. If a student forgets theirs, the teacher sets a new one in *Manage Students → Edit profile*.
 - AI features run as **rule-based demo logic over the teacher's own materials** and are labelled "Demo mode". Nothing pretends to be AI.
 - Use *Settings → Download full backup* regularly.
 
@@ -50,7 +51,7 @@ Other scripts:
 4. **Create the three accounts**: go to **Authentication → Users → Add user → Create new user**, tick "Auto confirm", and create:
    - `teacher@yourdomain` with a strong password
    - `aya@yourdomain`
-   - `darine@yourdomain`
+   - `dareen@yourdomain`
 5. **Link the accounts** by running this in the SQL Editor (use your emails):
    ```sql
    insert into public.profiles (user_id, role, student_id)
@@ -58,7 +59,7 @@ Other scripts:
      union all
      select id, 'student', 'st_1' from auth.users where email = 'aya@yourdomain'
      union all
-     select id, 'student', 'st_2' from auth.users where email = 'darine@yourdomain'
+     select id, 'student', 'st_2' from auth.users where email = 'dareen@yourdomain'
    on conflict (user_id) do update set role = excluded.role, student_id = excluded.student_id;
    ```
 6. **Project Settings → API**: copy the *Project URL* and the *anon public* key into a file called `.env` (see `.env.example`):
@@ -70,6 +71,8 @@ Other scripts:
 7. `npm run dev`, then sign in as the teacher. The dashboard offers **Load starter content** (3 subjects, 5 topics, 33 questions, 10 games), or you can start empty.
 
 **Moving from Demo Mode to Supabase:** in Demo Mode, use *Settings → Download full backup*. After connecting Supabase, sign in as the teacher and use *Settings → Restore from backup*.
+
+**Changing passwords (Supabase):** each person can change their own password in *Profile* (students) or *Settings* (teacher). If a student forgets it, reset it in Supabase → Authentication → Users.
 
 **Renaming students:** edit names and avatars in *Manage Students*. The internal ids `st_1` and `st_2` stay the same.
 
@@ -129,7 +132,7 @@ How the AI behaves:
 **Competition (Arena).**
 - Student vs student on one device
 - Weekly XP leaderboard and head-to-head wins
-- Friendly challenges ("Darine scored 450 — beat it!") and competition history
+- Friendly challenges ("Dareen scored 450 — beat it!") and competition history
 - The teacher chooses which game types allow competition
 
 **Galaxy Game Lab.** A 7-step wizard: subject → topic(s) → template → questions → customize → preview → publish. Question options are all topic questions, picking existing ones, writing new ones, AI generation, or file import. You can also:
