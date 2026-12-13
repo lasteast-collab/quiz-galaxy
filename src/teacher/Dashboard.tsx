@@ -16,8 +16,8 @@ export function Dashboard() {
   const tests = db.sets.filter(s => s.kind === 'test' && s.dueDate && s.dueDate >= today);
   return (
     <div className="col" style={{ gap: 18 }}>
-      <div className="card glow hero" style={{ gridTemplateColumns: '150px 1fr auto' }}>
-        <Mascot size={140} />
+      <div className="card glow hero teacher-hero" style={{ gridTemplateColumns: '150px 1fr auto' }}>
+        <div className="mascot-wrap"><Mascot size={140} /></div>
         <div><h1>Welcome to Mission Control, <span className="grad-text">{db.settings.teacherName}</span> 🛰️</h1><p className="muted mt-s">Guiding the explorers: {db.students.map(s => s.name).join(' & ')}.</p><div className="row wrap mt-s"><AiStatusChip />{repo.mode === 'local' && <span className="chip warn">Demo storage — connect Supabase for permanent records</span>}</div></div>
         <div className="col" style={{ gap: 8 }}>
           <Link to="/studio/creator" className="btn hot">🧪 Open Galaxy Game Lab</Link>

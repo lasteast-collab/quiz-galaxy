@@ -86,11 +86,11 @@ export function TopicsAdmin() {
       </PageHead>
       <div className="row wrap mb">{db.subjects.map(s => <button key={s.id} className={`chip chip-btn ${sid === s.id ? 'on' : ''}`} onClick={() => setSid(s.id)}>{s.icon} {s.name}{s.archived ? ' (archived)' : ''}</button>)}</div>
       {topics.length ? <div className="list">{topics.map((t, i) => (
-        <div key={t.id} className="card row" style={{ padding: 14 }}>
+        <div key={t.id} className="card row topic-row" style={{ padding: 14 }}>
           <div className="col" style={{ gap: 4 }}><button className="btn icon sm ghost" disabled={!i} onClick={() => move(t, -1)} aria-label="Move up"><ArrowUp size={14} /></button><button className="btn icon sm ghost" disabled={i === topics.length - 1} onClick={() => move(t, 1)} aria-label="Move down"><ArrowDown size={14} /></button></div>
           <div className="grow"><div className="tiny muted">{t.chapter}</div><b style={{ fontSize: 17 }}>{t.title}</b>
             <div className="row wrap mt-s" style={{ gap: 6 }}><span className="chip tiny">❓ {db.questions.filter(q => q.topicId === t.id).length} questions</span><span className="chip tiny">🔤 {t.vocabulary.length} words</span><span className="chip tiny">📎 {t.materials.length} files</span><span className="chip tiny">🖼️ {t.images.length} images</span>{!t.explanation && !t.notes && !t.materials.length && <span className="chip warn tiny">No material — AI can't use it yet</span>}</div></div>
-          <div className="row wrap" style={{ gap: 6 }}>
+          <div className="row wrap topic-actions" style={{ gap: 6 }}>
             <button className="btn sm" onClick={() => setEdit(t)}><Pencil size={14} /> Edit</button>
             <button className="btn sm icon" title="Duplicate" onClick={async () => { await save('topic', { ...structuredClone(t), id: uid('t'), title: t.title + ' (copy)', order: topics.length }); toast('Topic duplicated'); }}><Copy size={14} /></button>
             <button className="btn sm icon danger" title="Delete" onClick={() => del(t)}><Trash2 size={14} /></button>

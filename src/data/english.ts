@@ -125,7 +125,7 @@ const g: Question[] = [
 ];
 
 // ───────── Time & timetable ─────────
-const TT = "Be'er Sheva Train Station\n\nTrain to · Leaves · Arrives · Ticket\nTel Aviv · 8:30 · 10:00 · 27 shekels\nHaifa · 9:00 · 11:30 · 53 shekels\nTel Aviv · 9:30 · 11:00 · 27 shekels\nBinyamina · 9:45 · 11:45 · 48 shekels\nHaifa · 10:00 · 12:30 · 53 shekels\nAshkelon · 10:15 · 11:15 · 20 shekels";
+const TT = "Be'er Sheva Train Station\n\nTrain to · Leaves · Arrives · Ticket\nTel Aviv · 8:30 · 10:00 · 27 ₪\nHaifa · 9:00 · 11:30 · 53 ₪\nTel Aviv · 9:30 · 11:00 · 27 ₪\nBinyamina · 9:45 · 11:45 · 48 ₪\nHaifa · 10:00 · 12:30 · 53 ₪\nAshkelon · 10:15 · 11:15 · 20 ₪";
 const rd = (prompt: string, options: string[], correct: number, explanation: string, difficulty: Question['difficulty'] = 'medium') => q({ topicId: T_TIME, type: 'reading', passage: TT, prompt, options, correctIndex: correct, explanation, difficulty });
 const t: Question[] = [
   pairs(T_TIME, 'Match the time to how we say it.', [['7:00', "seven o'clock"], ['7:15', 'a quarter past seven'], ['7:30', 'half past seven'], ['7:45', 'a quarter to eight']]),

@@ -52,13 +52,13 @@ export function TutorPage() {
         {status && (status.mode === 'live' ? <span className="chip ok">● AI connected</span> : <span className="chip warn" title={status.reason}>🧪 Demo mode — answers built from teacher notes</span>)}
       </div>
       <div className="grid" style={{ gridTemplateColumns: 'minmax(220px, 280px) minmax(0,1fr)', gap: 16 }} data-tutor>
-        <div className="card col" style={{ alignItems: 'center' }}>
+        <div className="card col tutor-side" style={{ alignItems: 'center' }}>
           <Mascot size={150} mood={busy ? 'think' : 'happy'} />
           <Field label="Subject" style={{ width: '100%' }}><select className="input" value={subjectId} onChange={e => { setSubjectId(e.target.value); const t = db.topics.find(x => x.subjectId === e.target.value); setTopicId(t?.id ?? ''); }}>{db.subjects.filter(s => !s.archived).map(s => <option key={s.id} value={s.id}>{s.icon} {s.name}</option>)}</select></Field>
           <Field label="Topic" style={{ width: '100%' }}><select className="input" value={topicId} onChange={e => setTopicId(e.target.value)}>{db.topics.filter(t => t.subjectId === subjectId).map(t => <option key={t.id} value={t.id}>{t.title}</option>)}</select></Field>
-          <div className="col" style={{ width: '100%', gap: 8 }}>{QUICK.map(q => <button key={q.label} className="btn sm" style={{ justifyContent: 'flex-start' }} disabled={busy || !topic} onClick={() => send(q.text)}>{q.icon} {q.label}</button>)}</div>
+          <div className="col tutor-quick" style={{ width: '100%', gap: 8 }}>{QUICK.map(q => <button key={q.label} className="btn sm" style={{ justifyContent: 'flex-start' }} disabled={busy || !topic} onClick={() => send(q.text)}>{q.icon} {q.label}</button>)}</div>
         </div>
-        <div className="card glow col" style={{ minHeight: 520, maxHeight: 'calc(100vh - 220px)' }}>
+        <div className="card glow col" style={{ minHeight: 'min(520px, 70vh)', maxHeight: 'calc(100vh - 220px)' }}>
           <div className="chat grow">
             {msgs.map((m, i) => <div key={i} className={`msg ${m.role}`}><Md text={m.content} /></div>)}
             {busy && <div className="msg assistant typing"><span /><span /><span /></div>}

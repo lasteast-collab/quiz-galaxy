@@ -55,7 +55,37 @@ input, select, textarea { font: inherit; color: var(--txt); }
 .span2 { grid-column: span 2; } .grow { flex: 1; min-width: 0; }
 .mt { margin-top: 16px; } .mt-s { margin-top: 8px; } .mb { margin-bottom: 16px; }
 @media (max-width: 1000px) { .g4 { grid-template-columns: repeat(2, 1fr); } .g3 { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 640px) { .g2, .g3, .g4 { grid-template-columns: 1fr; } .span2 { grid-column: auto; } }
+@media (max-width: 640px) {
+  .g2, .g3 { grid-template-columns: 1fr; } .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .span2 { grid-column: auto; }
+  /* phones: 16px inputs stop iOS from zooming in when typing */
+  .input, select.input, textarea.input, .blank-input { font-size: 16px; }
+  .page { padding: 12px 12px 96px; }
+  .card { padding: 14px; border-radius: 18px; }
+  h1 { font-size: 26px; }
+  .page-head { margin-bottom: 12px; }
+  .tile { min-height: 104px; padding: 14px; border-radius: 18px; } .tile b { font-size: 18px; } .tile span { font-size: 12px; } .tile .t-ico { font-size: 34px; top: 8px; right: 10px; }
+  .stat b { font-size: 22px; } .stat .ico { width: 40px; height: 40px; font-size: 20px; }
+  .hide-sm { display: none !important; }
+  .teacher-hero { grid-template-columns: minmax(0, 1fr) !important; text-align: center; }
+  .teacher-hero h1 { font-size: 23px; }
+  .clamp3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .teacher-hero .mascot-wrap { display: none; }
+  .teacher-hero .col { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+  .topic-row { flex-wrap: wrap; }
+  .topic-row .topic-actions { width: 100%; justify-content: flex-end; }
+  .tutor-side .mascot { display: none; }
+  .tutor-quick { flex-direction: row !important; flex-wrap: wrap; }
+  .tutor-quick .btn { flex: 1 1 45%; }
+  .game-stage { padding: 12px; border-radius: 18px; min-height: 0; }
+  .q-prompt { font-size: 19px; }
+  .opt { padding: 13px 12px; min-height: 52px; font-size: 15px; }
+  .timetable td, .timetable th { padding: 6px 7px; font-size: 12.5px; white-space: nowrap; }
+  .vs { font-size: 36px; }
+  .player-card { min-width: 0 !important; padding: 8px; }
+  .avatar.xl { width: 84px; height: 84px; font-size: 44px; }
+  .modal-bg { padding: 8px; align-items: end; }
+  .modal { max-height: calc(100vh - 16px); }
+}
 
 /* ── buttons ── */
 .btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--line); background: rgba(255,255,255,.06); padding: 10px 16px; border-radius: 14px; font-weight: 800; transition: transform .15s, box-shadow .2s, background .2s, border-color .2s; white-space: nowrap; min-height: 42px; }
