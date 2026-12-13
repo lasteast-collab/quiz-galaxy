@@ -13,7 +13,7 @@ export type CollectionKind = 'subject' | 'topic' | 'question' | 'set' | 'game';
 export const kindToKey = { subject: 'subjects', topic: 'topics', question: 'questions', set: 'sets', game: 'games' } as const;
 
 export interface Repo {
-  mode: 'local' | 'supabase';
+  mode: 'local' | 'supabase' | 'netlify';
   restoreSession(): Promise<Session | null>;
   signInLocal?(role: 'teacher' | 'student', pin: string, studentId?: string, db?: Db): Promise<Session>;
   signInEmail?(email: string, password: string): Promise<Session>;
@@ -28,6 +28,8 @@ export interface Repo {
   replaceAll(db: Db): Promise<void>;
   accessToken?(): Promise<string | null>;
   changePassword?(newPassword: string): Promise<void>;
+  /** Netlify mode: change a 4-digit passcode on the server. */
+  changePin?(who: 'teacher' | 'student', next: string, current?: string, studentId?: string): Promise<void>;
 }
 
 // ───────────────────────── Local (demo) ─────────────────────────
@@ -150,7 +152,61 @@ export class SupabaseRepo implements Repo {
   }
 }
 
+// ───────── Netlify (Functions + Netlify Database) ─────────
+/** Shared storage on the Galaxy Quiz Netlify site. Passcodes are checked on the server. */
+export class NetlifyRepo implements Repo {
+  mode = 'netlify' as const;
+  private tokenKey = 'qg-token';
+  private get token() { try { return localStorage.getItem(this.tokenKey); } catch { return null; } }
+  private set token(v: string | null) { try { v ? localStorage.setItem(this.tokenKey, v) : localStorage.removeItem(this.tokenKey); } catch { /* storage blocked */ } }
+  private async call<T = unknown>(path: string, body?: unknown): Promise<T> {
+    const r = await fetch(`/api/${path}`, {
+      method: body === undefined ? 'GET' : 'POST',
+      headers: { 'Content-Type': 'application/json', ...(this.token ? { Authorization: `Bearer ${this.token}` } : {}) },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 401 && path !== 'login') { this.token = null; sSet(null); }
+    if (r.status === 429) throw new Error('Too many tries — wait a minute and try again.');
+    if (!r.ok) throw new Error(j.error || `Request failed (${r.status})`);
+    return j as T;
+  }
+  async restoreSession() {
+    const s = sGet(); if (!s || !this.token) return null;
+    try { await this.call('q/data'); return s; } catch { return null; }
+  }
+  async signInLocal(role: 'teacher' | 'student', pin: string, studentId?: string): Promise<Session> {
+    const { token, session } = await this.call<{ token: string; session: Session }>('login', { role, pin, studentId });
+    this.token = token; sSet(session); return session;
+  }
+  async signOut() { this.token = null; sSet(null); }
+  async load(): Promise<Db> {
+    const base = makeSeed();
+    if (!this.token) {
+      // Signed out: only what the sign-in screen needs (names and avatars, no data).
+      const p = await this.call<{ students: Pick<Student, 'id' | 'name' | 'avatar' | 'color'>[]; teacherName: string }>('q/public');
+      return { ...base, subjects: [], topics: [], questions: [], sets: [], games: [], activity: [],
+        students: p.students.map(s => ({ ...s, pin: '', xp: 0, badges: [], streak: 0 })), settings: { ...base.settings, teacherName: p.teacherName, teacherPin: '' } };
+    }
+    const d = await this.call<Db>('q/data');
+    return { ...d, settings: { ...base.settings, ...d.settings } };
+  }
+  async upsert(kind: CollectionKind, item: { id: string }) { await this.call('q/item', { kind, item }); }
+  async remove(_kind: CollectionKind, id: string) { await this.call('q/item-delete', { id }); }
+  async saveStudent(s: Student) {
+    await this.call('q/student', { student: s });
+    // A 4-digit pin typed by the teacher in Manage Students sets that student's new passcode.
+    if (/^\d{4}$/.test(s.pin) && sGet()?.role === 'teacher') await this.call('q/pin', { who: 'student', studentId: s.id, next: s.pin });
+  }
+  async saveSettings(s: AppSettings) { await this.call('q/settings', { settings: { ...s, teacherPin: '' } }); }
+  async addActivity(a: Activity) { await this.call('q/activity', { activity: a }); }
+  async clearActivity(studentId: string) { await this.call('q/clear-activity', { studentId }); }
+  async replaceAll(db: Db) { await this.call('q/restore', { db }); }
+  async changePin(who: 'teacher' | 'student', next: string, current?: string, studentId?: string) { await this.call('q/pin', { who, next, current, studentId }); }
+}
+
 const URL_ = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const KEY_ = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
-export const repo: Repo = URL_ && KEY_ ? new SupabaseRepo(URL_, KEY_) : new LocalRepo();
+const BACKEND = import.meta.env.VITE_BACKEND as string | undefined;
+export const repo: Repo = URL_ && KEY_ ? new SupabaseRepo(URL_, KEY_) : BACKEND === 'netlify' ? new NetlifyRepo() : new LocalRepo();
 export const supabaseUrl = URL_;

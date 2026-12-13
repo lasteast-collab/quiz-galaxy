@@ -11,7 +11,8 @@ import { Field } from './ui';
  */
 export function ChangePasscode({ who }: { who: 'student' | 'teacher' }) {
   const { db, me, saveStudent, saveSettings, toast } = useStore();
-  const local = repo.mode === 'local';
+  const local = repo.mode !== 'supabase'; // 4-digit passcodes (demo or Netlify)
+  const server = repo.mode === 'netlify';
   const [cur, setCur] = useState(''); const [next, setNext] = useState(''); const [again, setAgain] = useState('');
   const [show, setShow] = useState(false); const [busy, setBusy] = useState(false); const [err, setErr] = useState('');
   const current = who === 'teacher' ? db.settings.teacherPin : me?.pin ?? '';
@@ -20,13 +21,14 @@ export function ChangePasscode({ who }: { who: 'student' | 'teacher' }) {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); setErr('');
-    if (local && cur !== current) return setErr('Your current passcode is not correct.');
+    if (local && !server && cur !== current) return setErr('Your current passcode is not correct.');
     if (!valid) return setErr(local ? 'The new passcode must be exactly 4 digits.' : 'The new password must be at least 8 characters.');
     if (next !== again) return setErr('The two new passcodes do not match.');
-    if (local && next === current) return setErr('Choose a passcode that is different from the current one.');
+    if (local && (server ? next === cur : next === current)) return setErr('Choose a passcode that is different from the current one.');
     setBusy(true);
     try {
       if (!local) await repo.changePassword!(next);
+      else if (server) await repo.changePin!(who, next, cur, who === 'student' ? me?.id : undefined);
       else if (who === 'teacher') await saveSettings({ ...db.settings, teacherPin: next });
       else if (me) await saveStudent({ ...me, pin: next });
       setCur(''); setNext(''); setAgain('');

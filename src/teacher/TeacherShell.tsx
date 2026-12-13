@@ -38,7 +38,7 @@ export function TeacherShell() {
         <Link to="/studio" className="brand" style={{ marginBottom: 14, padding: '0 6px' }}><Logo /><span>Quiz Galaxy<small>Mission Control</small></span></Link>
         {NAV.map(n => <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => `side-link ${isActive ? 'active' : ''}`}><n.icon />{n.label}</NavLink>)}
         <div style={{ flex: 1 }} />
-        <div className="tiny dim" style={{ padding: '8px 12px' }}>{repo.mode === 'supabase' ? '🔒 Supabase · secure storage' : '🧪 Demo Mode · this browser only'}</div>
+        <div className="tiny dim" style={{ padding: '8px 12px' }}>{repo.mode === 'netlify' ? '🔒 Shared on the Galaxy Quiz server' : repo.mode === 'supabase' ? '🔒 Supabase · secure storage' : '🧪 Demo Mode · this browser only'}</div>
         <button className="side-link" style={{ background: 'none', border: 0 }} onClick={logout}><LogOut />Sign out</button>
       </aside>
       <div className="studio-main">

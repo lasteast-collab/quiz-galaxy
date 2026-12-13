@@ -77,7 +77,7 @@ export function SettingsPage() {
       </div>
       <div className="card col">
         <h3>💾 Backup & export</h3>
-        <p className="small muted">Storage: <b>{repo.mode === 'supabase' ? 'Supabase (Postgres, secure, permanent)' : 'Demo Mode — this browser only. Download backups regularly!'}</b></p>
+        <p className="small muted">Storage: <b>{repo.mode === 'supabase' ? 'Supabase (Postgres, secure, permanent)' : repo.mode === 'netlify' ? 'Galaxy Quiz server (Netlify Database, shared by every device)' : 'Demo Mode — this browser only. Download backups regularly!'}</b></p>
         <div className="row wrap">
           <button className="btn" onClick={backup}><Download size={16} /> Download full backup (.json)</button>
           <label className="btn"><Upload size={16} /> Restore from backup<input type="file" accept=".json" hidden onChange={e => { const f = e.target.files?.[0]; if (f) doRestore(f); e.target.value = ''; }} /></label>

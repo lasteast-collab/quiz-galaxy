@@ -28,6 +28,14 @@ With no Supabase credentials the app runs in **Demo Mode**:
 
 Demo Mode is for trying the app. **For real use, connect Supabase** (below) so records are permanent, private and protected by real authentication.
 
+**Shared server on Netlify (recommended):** `netlify.toml` sets `VITE_BACKEND=netlify`, so the Netlify build stores everything in **Netlify Database** through two functions:
+- `netlify/functions/login.mts` checks passcodes on the server and is rate-limited.
+- `netlify/functions/api.mts` reads and saves data.
+
+Passcodes are stored only as salted hashes, and devices pick up each other's changes automatically. Set these site environment variables (Functions scope, marked secret):
+- `SESSION_SECRET`: 32+ random characters.
+- `INITIAL_PIN_ST_1`, `INITIAL_PIN_ST_2`, `INITIAL_PIN_TEACHER`: the starting 4-digit passcodes, used once when the database is first filled.
+
 **Deploy to Netlify:** `netlify.toml` is included (build `npm run build`, publish `dist`). Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in *Site configuration → Environment variables*, then redeploy. Without them the site runs in Demo Mode.
 
 Other scripts:

@@ -53,9 +53,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     (async () => {
       try {
-        if (repo.mode === 'local') setDb(await repo.load()); // local demo needs data for the login screen
         const s = await repo.restoreSession();
-        if (s) { setSession(s); if (repo.mode === 'supabase') setDb(await repo.load()); }
+        if (repo.mode !== 'supabase' || s) setDb(await repo.load()); // the sign-in screen needs names and avatars
+        if (s) setSession(s);
       } catch (e) { toast((e as Error).message, 'err'); }
       setReady(true);
     })();
@@ -80,11 +80,33 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
   }, [session, db.activity.length]);
 
+  // Shared storage: pick up changes made on other devices (every 20 s while visible, and on return).
+  // Unchanged collections keep their identity so nothing mid-game reshuffles.
+  useEffect(() => {
+    if (repo.mode !== 'netlify' || !session) return;
+    let busy = false;
+    const sync = async () => {
+      if (busy || document.hidden) return; busy = true;
+      try {
+        const next = await repo.load();
+        setDb(cur => {
+          let changed = false; const out = { ...cur } as Record<string, unknown>;
+          for (const k of Object.keys(next) as (keyof Db)[]) if (JSON.stringify(cur[k]) !== JSON.stringify(next[k])) { out[k] = next[k]; changed = true; }
+          return changed ? out as unknown as Db : cur;
+        });
+      } catch { /* offline: try again later */ }
+      busy = false;
+    };
+    const t = setInterval(sync, 20000); const vis = () => { if (!document.hidden) sync(); };
+    document.addEventListener('visibilitychange', vis); addEventListener('focus', vis);
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', vis); removeEventListener('focus', vis); };
+  }, [session]);
+
   const api = useMemo<Omit<Store, 'db' | 'session' | 'me' | 'ready' | 'toasts'>>(() => ({
     toast, reload,
-    loginLocal: async (role, pin, studentId) => { const s = await repo.signInLocal!(role, pin, studentId, dbRef.current); setSession(s); },
+    loginLocal: async (role, pin, studentId) => { const s = await repo.signInLocal!(role, pin, studentId, dbRef.current); if (repo.mode === 'netlify') setDb(await repo.load()); setSession(s); },
     loginEmail: async (email, pw) => { const s = await repo.signInEmail!(email, pw); setDb(await repo.load()); setSession(s); },
-    logout: async () => { await repo.signOut(); setSession(null); if (repo.mode === 'supabase') setDb(empty); },
+    logout: async () => { await repo.signOut(); setSession(null); if (repo.mode === 'supabase') setDb(empty); if (repo.mode === 'netlify') setDb(await repo.load()); },
     save: async (kind, item) => {
       const key = kindToKey[kind];
       setDb(d => { const arr = d[key] as { id: string }[]; const i = arr.findIndex(x => x.id === item.id); const next = [...arr]; i >= 0 ? (next[i] = item) : next.push(item); return { ...d, [key]: next }; });

@@ -4,6 +4,8 @@
 
 [build.environment]
   NODE_VERSION = "20"
+  # Use the shared Galaxy Quiz server (Netlify Functions + Netlify Database).
+  VITE_BACKEND = "netlify"
 
 # Long cache for fingerprinted assets; always revalidate the page itself.
 [[headers]]
