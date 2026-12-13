@@ -11,6 +11,7 @@
     "typecheck": "tsc -b"
   },
   "dependencies": {
+    "@netlify/blobs": "^11.1.13",
     "@supabase/supabase-js": "^2.120.0",
     "idb-keyval": "^6.3.0",
     "lucide-react": "^1.91.0",
@@ -20,6 +21,7 @@
     "recharts": "^3.11.3"
   },
   "devDependencies": {
+    "@netlify/functions": "^7.0.0",
     "@types/react": "^18.3.32",
     "@types/react-dom": "^18.3.7",
     "@vitejs/plugin-react": "^4.7.0",

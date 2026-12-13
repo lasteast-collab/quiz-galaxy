@@ -8,9 +8,10 @@ import { repo, SupabaseRepo } from '../data/repo';
  * Transports, best first:
  *  - "server":   Supabase Realtime presence (the installed app with Supabase configured)
  *  - "artifact": the hosted Claude artifact's live `room` (the online demo)
+ *  - "relay":    the Netlify Function at /api/live (the Netlify site without Supabase)
  *  - "local":    BroadcastChannel — only between tabs of the same browser (offline testing)
  */
-export type LiveKind = 'server' | 'artifact' | 'local';
+export type LiveKind = 'server' | 'artifact' | 'relay' | 'local';
 export type Others = Record<string, Record<string, unknown>>;
 
 export interface LiveRoom {
@@ -23,6 +24,7 @@ export interface LiveRoom {
 export const LIVE_LABEL: Record<LiveKind, string> = {
   server: 'Live over the internet (Quiz Galaxy server)',
   artifact: 'Live over the internet (hosted demo)',
+  relay: 'Live over the internet (Galaxy Quiz server)',
   local: 'Same computer only — open a second tab to test (no live server in Demo Mode)',
 };
 
@@ -93,9 +95,46 @@ function localRoom(name: string): LiveRoom {
   };
 }
 
+// ───────── Netlify Function relay (/api/live) ─────────
+let relayOk: Promise<boolean> | null = null;
+function relayAvailable(): Promise<boolean> {
+  relayOk ??= fetch('/api/live', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"ping":true}' })
+    .then(r => r.ok ? r.json().then(j => !!j.ok) : false).catch(() => false);
+  return relayOk;
+}
+function relayRoom(name: string): LiveRoom {
+  const peer = Math.random().toString(36).slice(2, 14).padEnd(8, '0');
+  const fast = name.startsWith('live-');
+  const ls = new Set<Listener>(); let last: Record<string, unknown> | null = null; let stopped = false; let busy = false; let dirty = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const call = (body: object) => fetch('/api/live', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ room: name, peer, ...body }), keepalive: true });
+  const tick = async () => {
+    if (stopped) return;
+    if (busy) { dirty = true; return; }
+    // The lobby only needs a slow heartbeat, and none while the app is in the background.
+    if (!fast && document.hidden) { timer = setTimeout(tick, 4000); return; }
+    busy = true; dirty = false;
+    try {
+      const r = await call({ state: last });
+      if (r.ok) { const { others } = await r.json() as { others: Others }; if (!stopped) ls.forEach(f => f(others)); }
+    } catch { /* offline for a moment: try again on the next tick */ }
+    busy = false;
+    if (!stopped) timer = setTimeout(tick, dirty ? 0 : fast ? 700 : 3500);
+  };
+  tick();
+  return {
+    kind: 'relay',
+    set(s) { last = s; clearTimeout(timer); tick(); },
+    onChange(f) { ls.add(f); return () => ls.delete(f); },
+    leave() { stopped = true; clearTimeout(timer); ls.clear(); call({ leave: true }).catch(() => {}); },
+  };
+}
+
 async function rawRoom(name: string): Promise<LiveRoom> {
   if (repo.mode === 'supabase') return supabaseRoom(name);
-  return (await artifactRoom(name)) ?? localRoom(name);
+  const art = await artifactRoom(name); if (art) return art;
+  if (await relayAvailable()) return relayRoom(name);
+  return localRoom(name);
 }
 
 // One connection per room name inside a page, shared by every component that opens it.

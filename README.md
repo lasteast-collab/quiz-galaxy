@@ -160,7 +160,8 @@ A speaker button in the top bar mutes everything for that viewer, and each game 
 - **Connection:**
   - With Supabase connected, the duel runs over the internet (Supabase Realtime).
   - In the hosted Claude demo, it uses that page's live room.
-  - In plain Demo Mode, it only connects two tabs of the same browser, which is useful for testing.
+  - On the Netlify site without Supabase, it uses the built-in relay function (`netlify/functions/live.mts`, stored in Netlify Blobs), so it works between two devices.
+  - Opened as a plain local file, it only connects two tabs of the same browser.
 
 **Gamification.**
 - XP for finishing, correct answers (weighted by difficulty), personal bests, daily missions, streaks and two-player matches. Both players earn XP; winners get a bonus.
