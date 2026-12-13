@@ -3,18 +3,16 @@ import { sfx } from './lib/sound';
 import { Delete, ShieldCheck } from 'lucide-react';
 import { useStore } from './store';
 import { repo } from './data/repo';
-import { Avatar, Logo, Mascot } from './components/ui';
+import { Avatar } from './components/ui';
 
 export function Login() {
   return (
     <div className="login-wrap">
-      <div className="col" style={{ alignItems: 'center', gap: 18, width: 'min(860px, 100%)' }}>
-        <div className="row" style={{ gap: 4 }}>
-          <Mascot size={110} />
-          <div>
-            <div className="brand" style={{ fontSize: 34 }}><Logo size={58} /><span>Quiz <span className="grad-text">Galaxy</span><small style={{ fontSize: 15 }}>Explore. Learn. Conquer.</small></span></div>
-            <div className="bubble mt-s" style={{ display: 'inline-block' }}>Hi! I'm Nova 👽 Who's ready to explore? ✨</div>
-          </div>
+      <div className="col" style={{ alignItems: 'center', gap: 18, width: 'min(900px, 100%)' }}>
+        <div className="splash">
+          <img src={`${import.meta.env.BASE_URL}home-splash.webp`} srcSet={`${import.meta.env.BASE_URL}home-splash-768.webp 768w, ${import.meta.env.BASE_URL}home-splash.webp 1280w`} sizes="(max-width: 800px) 100vw, 860px"
+            alt="Quiz Galaxy — Explore. Learn. Conquer. Nova the alien waves hello in front of a glowing planet." width={1280} height={853} />
+          <div className="bubble splash-bubble">Hi! I'm Nova 👽 Who's ready to explore? ✨</div>
         </div>
         {repo.mode === 'supabase' ? <EmailLogin /> : <PinLogin />}
       </div>
