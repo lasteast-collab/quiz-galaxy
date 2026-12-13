@@ -3,6 +3,7 @@ import { Lightbulb, Check, RotateCcw } from 'lucide-react';
 import type { Question } from '../types';
 import { checkAnswer, correctText, type Answer } from './grading';
 import { shuffle } from '../lib/util';
+import { sfx } from '../lib/sound';
 import { Md } from '../components/ui';
 
 /**
@@ -17,7 +18,7 @@ export function QuestionView({ q, onAnswer, locked, allowHint = true, compact }:
   const submit = (a: Answer) => { if (!locked) onAnswer(a, checkAnswer(q, a)); };
   return (
     <div className="fade-in" key={q.id}>
-      {q.passage && <div className="passage">{q.passage}</div>}
+      {q.passage && <Passage text={q.passage} />}
       {q.image && <img className="q-image" src={q.image} alt="Question illustration" />}
       {q.type !== 'fill' && <div className="q-prompt" style={compact ? { fontSize: 20, margin: '4px 0 14px' } : undefined}>{q.prompt}</div>}
       {q.type === 'fill' && q.prompt && <div className="muted small" style={{ textAlign: 'center', marginBottom: 8 }}>{q.prompt}</div>}
@@ -45,6 +46,22 @@ function Body({ q, submit, locked }: { q: Question; submit: (a: Answer) => void;
 }
 
 type P = { q: Question; submit: (a: Answer) => void; locked: boolean };
+
+/** Reading passage. Lines written as "a · b · c" are shown as a table (e.g. a timetable). */
+function Passage({ text }: { text: string }) {
+  const lines = text.split('\n');
+  const rows = lines.filter(l => l.split(' · ').length >= 3);
+  if (rows.length < 2) return <div className="passage">{text}</div>;
+  const title = lines.filter(l => l.trim() && !rows.includes(l));
+  const [head, ...body] = rows.map(r => r.split(' · '));
+  return (
+    <div className="passage" style={{ whiteSpace: 'normal' }}>
+      {title.map((t, i) => <b key={i} style={{ display: 'block', marginBottom: 8 }}>🚆 {t}</b>)}
+      <div className="table-wrap"><table className="table timetable"><thead><tr>{head.map(h => <th key={h}>{h}</th>)}</tr></thead>
+        <tbody>{body.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{c}</td>)}</tr>)}</tbody></table></div>
+    </div>
+  );
+}
 
 function Choice({ q, submit, locked }: P) {
   const [sel, setSel] = useState<number | null>(null);
@@ -106,6 +123,7 @@ function Matching({ q, submit, locked }: P) {
   const leftFor = (right: string) => Object.keys(map).find(k => map[k] === right);
   const pickRight = (r: string) => {
     if (locked || !selL) return;
+    sfx.match();
     setMap(m => { const n = { ...m }; for (const k in n) if (n[k] === r) delete n[k]; n[selL] = r; return n; }); setSelL(null);
   };
   return (
@@ -115,7 +133,7 @@ function Matching({ q, submit, locked }: P) {
         <div className="match-col">{pairs.map(p => {
           const c = map[p.left] ? colorOf(p.left) : undefined;
           const wrong = locked && map[p.left] !== p.right;
-          return <button key={p.left} disabled={locked} className={`match-btn ${selL === p.left ? 'sel' : ''}`} style={{ borderColor: locked ? (wrong ? '#fb7185' : '#4ade80') : c, boxShadow: c ? `inset 6px 0 0 ${c}` : undefined }} onClick={() => setSelL(p.left)}>{p.left}</button>;
+          return <button key={p.left} disabled={locked} className={`match-btn ${selL === p.left ? 'sel' : ''}`} style={{ borderColor: locked ? (wrong ? '#fb7185' : '#4ade80') : c, boxShadow: c ? `inset 6px 0 0 ${c}` : undefined }} onClick={() => { sfx.pop(); setSelL(p.left); }}>{p.left}</button>;
         })}</div>
         <div className="match-col">{rights.map(r => {
           const l = leftFor(r); const c = l ? colorOf(l) : undefined;
@@ -137,13 +155,13 @@ function DragDrop({ q, submit, locked }: P) {
   const [place, setPlace] = useState<Record<string, string>>({});
   const [picked, setPicked] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
-  const drop = (bucket: string, item = picked) => { if (!item || locked) return; setPlace(p => ({ ...p, [item]: bucket })); setPicked(null); setOver(null); };
+  const drop = (bucket: string, item = picked) => { if (!item || locked) return; sfx.place(); setPlace(p => ({ ...p, [item]: bucket })); setPicked(null); setOver(null); };
   const correctBucket = (it: string) => buckets.find(b => b.items.includes(it))?.name;
   const tok = (it: string) => (
     <span key={it} className={`token ${picked === it ? 'picked' : ''}`} draggable={!locked}
       style={locked ? { borderColor: place[it] === correctBucket(it) ? '#4ade80' : '#fb7185' } : undefined}
       onDragStart={(e: DragEvent) => { e.dataTransfer.setData('text/plain', it); setPicked(it); }}
-      onClick={() => !locked && setPicked(picked === it ? null : it)}>{it}</span>
+      onClick={() => { if (locked) return; sfx.pop(); setPicked(picked === it ? null : it); }}>{it}</span>
   );
   return (
     <div>
@@ -187,8 +205,8 @@ function Ordering({ q, submit, locked }: P) {
       </div>
       <div className={words ? 'row wrap' : 'col'} style={{ justifyContent: 'center' }}>
         {pool.map((o, pi) => words
-          ? <span key={pi} className={`token ${chosen.includes(pi) ? 'used' : ''}`} onClick={() => !locked && setChosen(c => [...c, pi])}>{o.x}</span>
-          : <button key={pi} className="order-item" disabled={locked || chosen.includes(pi)} style={{ opacity: chosen.includes(pi) ? .3 : 1, textAlign: 'left', color: 'inherit' }} onClick={() => setChosen(c => [...c, pi])}>{o.x}</button>)}
+          ? <span key={pi} className={`token ${chosen.includes(pi) ? 'used' : ''}`} onClick={() => { if (locked) return; sfx.place(); setChosen(c => [...c, pi]); }}>{o.x}</span>
+          : <button key={pi} className="order-item" disabled={locked || chosen.includes(pi)} style={{ opacity: chosen.includes(pi) ? .3 : 1, textAlign: 'left', color: 'inherit' }} onClick={() => { sfx.place(); setChosen(c => [...c, pi]); }}>{o.x}</button>)}
       </div>
       {!locked && <div className="row" style={{ justifyContent: 'center', marginTop: 14 }}>
         <button className="btn ghost" onClick={() => setChosen([])}><RotateCcw size={16} /> Reset</button>

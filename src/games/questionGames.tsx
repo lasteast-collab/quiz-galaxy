@@ -166,7 +166,7 @@ export function EscapeRoom({ game, deck, players, onDone }: GameProps) {
           <QuestionPanel key={i} q={q} game={game} compact label={<b>Puzzle {opened + 1}</b>}
             onResolved={(c, l) => {
               P.add(pi, q, c, pointsFor(game, q, c, l));
-              if (c) { const no = opened + 1; setOpened(no); if (no >= locks) { players.forEach((_, k) => P.add(k, null, null, Math.round(left * 2))); setWon(true); if (game.settings.sound) sfx.win(); return; } }
+              if (c) { const no = opened + 1; setOpened(no); if (game.settings.sound) setTimeout(sfx.unlock, 250); if (no >= locks) { players.forEach((_, k) => P.add(k, null, null, Math.round(left * 2))); setWon(true); if (game.settings.sound) sfx.win(); return; } }
               else setPenalty(p => p + 15);
               if (i + 1 >= deck.length * 3) { finish(); return; }
               setI(i + 1); P.nextTurn();

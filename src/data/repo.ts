@@ -1,7 +1,8 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { get as idbGet, set as idbSet } from 'idb-keyval';
 import type { Activity, AppSettings, Db, Session, Student } from '../types';
-import { makeSeed } from './seed';
+import { makeSeed, defaultGameSettings } from './seed';
+import { applyEnglishUpdate, ENGLISH_CONTENT_VERSION } from './english';
 
 /**
  * Persistence is abstracted behind `Repo` so the UI never talks to storage directly.
@@ -67,6 +68,8 @@ export class LocalRepo implements Repo {
       this.db = (await readLocal()) ?? makeSeed();
       // Migration: the second student was renamed from "Darine" to "Dareen".
       const st2 = this.db.students.find(s => s.id === 'st_2'); if (st2?.name === 'Darine') st2.name = 'Dareen';
+      // Migration: replace the old sample English content with the workbook exercises (history is kept).
+      if ((this.db.settings.contentVersion ?? 1) < ENGLISH_CONTENT_VERSION) this.db = applyEnglishUpdate(this.db, defaultGameSettings);
       await writeLocal(this.db);
     }
     return structuredClone(this.db);

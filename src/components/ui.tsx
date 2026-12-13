@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode, type CSSProperties } from 'react';
 import { X } from 'lucide-react';
+import { sfx } from '../lib/sound';
 import type { Student } from '../types';
 
 export function Particles() {
@@ -27,57 +28,68 @@ export function Particles() {
   return <canvas ref={ref} className="particles" aria-hidden />;
 }
 
-/** "Nova" — the friendly futuristic owl mascot (pure SVG, animated with CSS). */
+/** "Nova" — the happy, friendly futuristic owl mascot (pure SVG, animated with CSS). Tap her to say hi! */
 export function Mascot({ size = 180, mood = 'happy', wave = true }: { size?: number; mood?: 'happy' | 'wow' | 'think' | 'sad'; wave?: boolean }) {
-  const pr = mood === 'wow' ? 11 : 9;
-  const lid = mood === 'think' ? <><path d="M58 70 Q78 60 98 70 L98 64 L58 64Z" fill="#3b2a8f" /><path d="M102 70 Q122 60 142 70 L142 64 L102 64Z" fill="#3b2a8f" /></> : null;
-  const brows = mood === 'sad' ? <><path d="M62 52 L92 60" stroke="#c4b5fd" strokeWidth="5" strokeLinecap="round" /><path d="M138 52 L108 60" stroke="#c4b5fd" strokeWidth="5" strokeLinecap="round" /></> : null;
+  const [boing, setBoing] = useState(0);
+  const look = mood === 'think' ? { x: -3, y: -5 } : { x: 1, y: 1 };
+  const pupil = mood === 'wow' ? 12 : 10.5;
+  const eye = (cx: number) => (
+    <g>
+      <circle cx={cx} cy="86" r="23" fill="#ffffff" />
+      <circle cx={cx} cy="86" r="23" fill="none" stroke="#7dd3fc" strokeWidth="2.5" opacity=".9" />
+      <g className="eye"><circle cx={cx + look.x} cy={86 + look.y} r={pupil + 3} fill="#4c1d95" /><circle cx={cx + look.x} cy={86 + look.y} r={pupil - 1} fill="#1e1036" /></g>
+      <circle cx={cx + look.x + 4.5} cy={86 + look.y - 5} r="4.6" fill="#fff" />
+      <circle cx={cx + look.x - 4} cy={86 + look.y + 5} r="2.2" fill="#fff" opacity=".9" />
+    </g>
+  );
+  const mouth = mood === 'wow'
+    ? <ellipse cx="100" cy="122" rx="7" ry="8" fill="#7f1d4f" />
+    : mood === 'think'
+      ? <path d="M92 121 Q100 125 108 121" stroke="#7f1d4f" strokeWidth="3.5" fill="none" strokeLinecap="round" />
+      : <><path d="M86 116 Q100 134 114 116 Q100 122 86 116Z" fill="#7f1d4f" /><path d="M93 124 Q100 130 107 124 Q100 121 93 124Z" fill="#fb7185" /></>;
   return (
-    <svg className="mascot" width={size} height={size * 1.15} viewBox="0 0 200 230" aria-label="Nova the owl mascot">
+    <svg className={`mascot ${boing % 2 ? 'boing' : boing ? 'boing2' : ''}`} width={size} height={size * 1.15} viewBox="0 0 200 230" role="img" aria-label="Nova the owl mascot — tap to say hi"
+      onClick={() => { sfx.hoot(); setBoing(b => b + 1); }} style={{ cursor: 'pointer' }}>
       <defs>
-        <radialGradient id="ow-body" cx="40%" cy="30%"><stop offset="0" stopColor="#8b7bff" /><stop offset=".55" stopColor="#5b3fd6" /><stop offset="1" stopColor="#2a1a7a" /></radialGradient>
-        <radialGradient id="ow-belly" cx="50%" cy="35%"><stop offset="0" stopColor="#e9e4ff" /><stop offset="1" stopColor="#a99cf5" /></radialGradient>
-        <radialGradient id="ow-eye" cx="50%" cy="45%"><stop offset="0" stopColor="#ffffff" /><stop offset=".5" stopColor="#7dd3fc" /><stop offset="1" stopColor="#1d4ed8" /></radialGradient>
-        <linearGradient id="ow-wing" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#6d52f0" /><stop offset="1" stopColor="#2e1f8f" /></linearGradient>
+        <radialGradient id="ow-body" cx="40%" cy="28%"><stop offset="0" stopColor="#c4b5fd" /><stop offset=".55" stopColor="#8b5cf6" /><stop offset="1" stopColor="#5b21b6" /></radialGradient>
+        <radialGradient id="ow-belly" cx="50%" cy="30%"><stop offset="0" stopColor="#fdf4ff" /><stop offset="1" stopColor="#e9d5ff" /></radialGradient>
+        <linearGradient id="ow-wing" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#a78bfa" /><stop offset="1" stopColor="#6d28d9" /></linearGradient>
+        <radialGradient id="ow-face" cx="50%" cy="45%"><stop offset="0" stopColor="#ede9fe" /><stop offset="1" stopColor="#c4b5fd" /></radialGradient>
         <filter id="ow-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" /></filter>
       </defs>
-      <ellipse cx="100" cy="222" rx="52" ry="7" fill="rgba(56,189,248,.28)" />
-      {/* antenna */}
-      <path d="M100 30 V14" stroke="#a5b4fc" strokeWidth="3" strokeLinecap="round" />
-      <circle cx="100" cy="11" r="6" fill="#38bdf8"><animate attributeName="opacity" values=".5;1;.5" dur="1.8s" repeatCount="indefinite" /></circle>
-      <circle cx="100" cy="11" r="9" fill="#38bdf8" opacity=".35" filter="url(#ow-glow)" />
-      {/* ear tufts */}
-      <path d="M44 52 L38 14 L74 38Z" fill="url(#ow-body)" />
-      <path d="M156 52 L162 14 L126 38Z" fill="url(#ow-body)" />
+      <ellipse cx="100" cy="222" rx="50" ry="6" fill="rgba(56,189,248,.25)" />
+      {/* antenna with a twinkling star */}
+      <path d="M100 34 Q98 22 104 14" stroke="#c4b5fd" strokeWidth="3" fill="none" strokeLinecap="round" />
+      <path d="M106 2 l2.6 5.4 5.8.8-4.2 4 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.2-4 5.8-.8z" fill="#fde047"><animate attributeName="opacity" values=".6;1;.6" dur="1.6s" repeatCount="indefinite" /></path>
+      <circle cx="106" cy="10" r="10" fill="#fde047" opacity=".3" filter="url(#ow-glow)" />
+      {/* soft rounded ear tufts */}
+      <path d="M48 58 Q34 30 46 18 Q66 30 76 46Z" fill="url(#ow-body)" />
+      <path d="M152 58 Q166 30 154 18 Q134 30 124 46Z" fill="url(#ow-body)" />
       {/* body */}
-      <ellipse cx="100" cy="132" rx="70" ry="84" fill="url(#ow-body)" />
-      <ellipse cx="100" cy="158" rx="44" ry="52" fill="url(#ow-belly)" />
-      {[0, 1, 2].map(r => [0, 1, 2].map(c => <path key={`${r}${c}`} d={`M${78 + c * 15 + (r % 2) * 7} ${140 + r * 16} q6 7 12 0`} stroke="#7c6ae0" strokeWidth="3" fill="none" strokeLinecap="round" />))}
-      {/* circuit glow lines */}
-      <path d="M70 196 h12 v-10" stroke="#38bdf8" strokeWidth="2" fill="none" opacity=".7" /><path d="M130 196 h-12 v-10" stroke="#38bdf8" strokeWidth="2" fill="none" opacity=".7" />
-      {/* left wing */}
-      <path d="M34 118 Q14 160 40 196 Q52 170 50 128Z" fill="url(#ow-wing)" />
-      {/* right wing (waves, holding a star) */}
+      <ellipse cx="100" cy="134" rx="72" ry="82" fill="url(#ow-body)" />
+      <ellipse cx="100" cy="160" rx="46" ry="50" fill="url(#ow-belly)" />
+      {[0, 1, 2].map(r => [0, 1].map(c => <path key={`${r}${c}`} d={`M${86 + c * 16 + (r % 2) * 8 - 4} ${146 + r * 15} q5 6 10 0`} stroke="#c4b5fd" strokeWidth="3" fill="none" strokeLinecap="round" />))}
+      <path d="M100 196 c-6-6-14-3-14 3 0 6 14 12 14 12s14-6 14-12c0-6-8-9-14-3z" fill="#f472b6" opacity=".85" />
+      {/* left wing hugging the belly */}
+      <path d="M32 116 Q12 158 42 194 Q60 168 54 124Z" fill="url(#ow-wing)" />
+      {/* right wing waving with a star */}
       <g className={wave ? 'wave' : ''}>
-        <path d="M164 122 Q196 96 188 64 Q168 84 152 116Z" fill="url(#ow-wing)" />
-        <text x="174" y="66" fontSize="24">⭐</text>
+        <path d="M166 124 Q198 98 190 64 Q170 82 152 116Z" fill="url(#ow-wing)" />
+        <path d="M184 44 l3.4 7 7.6 1.1-5.5 5.3 1.3 7.6-6.8-3.6-6.8 3.6 1.3-7.6-5.5-5.3 7.6-1.1z" fill="#fde047" stroke="#f59e0b" strokeWidth="1.5" strokeLinejoin="round" />
       </g>
-      {/* face disc + visor goggles */}
-      <path d="M100 60 Q60 36 44 70 Q40 108 100 112 Q160 108 156 70 Q140 36 100 60Z" fill="#2a1d84" opacity=".55" />
-      <circle cx="78" cy="80" r="24" fill="#120b4a" stroke="#38bdf8" strokeWidth="3" />
-      <circle cx="122" cy="80" r="24" fill="#120b4a" stroke="#38bdf8" strokeWidth="3" />
-      <circle cx="78" cy="80" r="24" fill="none" stroke="#38bdf8" strokeWidth="6" opacity=".35" filter="url(#ow-glow)" />
-      <circle cx="122" cy="80" r="24" fill="none" stroke="#38bdf8" strokeWidth="6" opacity=".35" filter="url(#ow-glow)" />
-      <g className="eye"><circle cx="78" cy="80" r={pr + 6} fill="url(#ow-eye)" /><circle cx="122" cy="80" r={pr + 6} fill="url(#ow-eye)" /></g>
-      <circle cx="78" cy="80" r={pr - 3} fill="#0b1240" /><circle cx="122" cy="80" r={pr - 3} fill="#0b1240" />
-      <circle cx="82" cy="75" r="3.5" fill="#fff" /><circle cx="126" cy="75" r="3.5" fill="#fff" />
-      {lid}{brows}
-      {/* beak */}
-      <path d={mood === 'wow' ? 'M91 102 L109 102 L100 118Z' : 'M92 100 L108 100 L100 113Z'} fill="#fbbf24" stroke="#f59e0b" strokeWidth="2" strokeLinejoin="round" />
-      {mood === 'happy' && <><circle cx="58" cy="104" r="6" fill="#f472b6" opacity=".45" /><circle cx="142" cy="104" r="6" fill="#f472b6" opacity=".45" /></>}
+      {/* face */}
+      <path d="M100 58 Q62 40 46 76 Q44 118 100 126 Q156 118 154 76 Q138 40 100 58Z" fill="url(#ow-face)" />
+      {mood !== 'think' && <><path d="M58 56 Q74 48 90 56" stroke="#5b21b6" strokeWidth="4" fill="none" strokeLinecap="round" /><path d="M110 56 Q126 48 142 56" stroke="#5b21b6" strokeWidth="4" fill="none" strokeLinecap="round" /></>}
+      {eye(76)}{eye(124)}
+      {/* rosy cheeks */}
+      <ellipse cx="56" cy="110" rx="10" ry="6.5" fill="#f9a8d4" opacity=".85" />
+      <ellipse cx="144" cy="110" rx="10" ry="6.5" fill="#f9a8d4" opacity=".85" />
+      {/* beak + smile */}
+      <path d="M93 103 Q100 99 107 103 L100 114Z" fill="#fbbf24" stroke="#f59e0b" strokeWidth="2" strokeLinejoin="round" />
+      {mouth}
       {/* feet */}
-      <path d="M78 212 l-6 8 M84 213 v9 M90 212 l6 8" stroke="#fbbf24" strokeWidth="4" strokeLinecap="round" />
-      <path d="M110 212 l-6 8 M116 213 v9 M122 212 l6 8" stroke="#fbbf24" strokeWidth="4" strokeLinecap="round" />
+      <path d="M80 212 l-6 8 M86 213 v9 M92 212 l6 8" stroke="#fbbf24" strokeWidth="4.5" strokeLinecap="round" />
+      <path d="M108 212 l-6 8 M114 213 v9 M120 212 l6 8" stroke="#fbbf24" strokeWidth="4.5" strokeLinecap="round" />
     </svg>
   );
 }

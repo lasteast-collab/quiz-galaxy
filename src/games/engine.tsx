@@ -89,6 +89,7 @@ export function QuestionPanel({ q, game, onResolved, label, compact }: { q: Ques
   const limit = game.settings.timePerQuestion;
   const left = useCountdown(limit, !state, q.id, () => resolve(false));
   useEffect(() => setState(null), [q.id]);
+  useEffect(() => { if (limit && !state && left > 0 && left <= 5 && game.settings.sound) left <= 3 ? sfx.tickUrgent() : sfx.tick(); }, [left]);
   function resolve(correct: boolean | null) {
     if (state) return;
     if (game.settings.sound) correct ? sfx.correct() : sfx.wrong();

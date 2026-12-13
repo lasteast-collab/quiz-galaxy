@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, X, Sparkles } from 'lucide-react';
 import type { Question } from '../types';
 import { QuestionView, Feedback } from './QuestionView';
-import { useFinish, ResultScreen, type FinishResult } from './finish';
+import { useFinish, ResultScreen, playRewards, type FinishResult } from './finish';
 import { useStore } from '../store';
 import { Bar } from '../components/ui';
 import { explainMistake } from '../lib/ai';
@@ -44,6 +44,7 @@ export function PracticeRunner({ cfg, onExit }: { cfg: RunConfig; onExit: () => 
     if (!me) return;
     const r = await finish({ studentId: me.id, kind: cfg.kind, refId: cfg.refId, title: cfg.title, subjectId: cfg.subjectId, answers: final, seconds: (Date.now() - start.current) / 1000 });
     r.correct >= r.total * 0.8 ? sfx.win() : sfx.lose();
+    playRewards(r.notes, 1.1);
     setRes(r);
   };
 
@@ -59,6 +60,7 @@ export function PracticeRunner({ cfg, onExit }: { cfg: RunConfig; onExit: () => 
     if (left <= 0) { answer(null, q.type === 'open' ? null : false); return; }
     const t = setTimeout(() => setLeft(l => l - 1), 1000); return () => clearTimeout(t);
   }, [left, current, res]);
+  useEffect(() => { if (cfg.timePerQuestion && !current && !res && left > 0 && left <= 5) left <= 3 ? sfx.tickUrgent() : sfx.tick(); }, [left]);
   // whole-test timer
   useEffect(() => {
     if (!cfg.totalMinutes || res) return;

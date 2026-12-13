@@ -4,6 +4,7 @@ import { LayoutDashboard, Users, BookOpen, ListTree, PencilRuler, ClipboardCheck
 import { useStore } from '../store';
 import { repo } from '../data/repo';
 import { Logo } from '../components/ui';
+import { SoundToggle } from '../components/SoundToggle';
 import { Dashboard } from './Dashboard';
 import { StudentsPage } from './Students';
 import { SubjectsAdmin, TopicsAdmin } from './Content';
@@ -45,6 +46,7 @@ export function TeacherShell() {
           <button className="btn icon ghost menu-btn" onClick={() => setOpen(o => !o)} aria-label="Menu"><Menu /></button>
           <b style={{ fontFamily: 'var(--font-h)', fontSize: 20 }}>{current}</b>
           <span className="grow" />
+          <SoundToggle />
           <span className="small muted">👩‍🏫 {db.settings.teacherName}</span>
         </header>
         <main className="page">

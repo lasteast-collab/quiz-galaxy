@@ -1,7 +1,8 @@
 import { useCallback, type ReactNode } from 'react';
 import type { Activity, Question } from '../types';
 import { useStore } from '../store';
-import { bestPrevious, computeXp, levelProgress } from '../lib/xp';
+import { bestPrevious, computeXp, levelFor, levelProgress } from '../lib/xp';
+import { sfx } from '../lib/sound';
 import { Bar, Confetti, Mascot, Ring } from '../components/ui';
 import { correctText } from './grading';
 
@@ -21,6 +22,7 @@ export function useFinish() {
     const prev = bestPrevious(db, a.studentId, a.refId);
     const improved = prev !== null && total > 0 && correct / total > prev;
     const { xp, lines } = computeXp({ answers: a.answers, won: a.won, improved, duo: a.duo });
+    const before = db.students.find(s => s.id === a.studentId)?.xp ?? 0;
     const { activity, notes } = await record({
       studentId: a.studentId, kind: a.kind, refId: a.refId, title: a.title, subjectId: a.subjectId,
       score: a.score ?? correct, correct, total, seconds: Math.round(a.seconds), xp,
@@ -28,8 +30,20 @@ export function useFinish() {
       opponentId: a.opponentId, won: a.won, improved,
       openAnswers: a.answers.filter(x => x.q.type === 'open' && x.given).map(x => ({ questionId: x.q.id, text: x.given! })),
     });
+    const lvl = levelFor(before + activity.xp);
+    if (lvl > levelFor(before)) notes.unshift(`⬆️ Level up! Level ${lvl}`);
     return { xp: activity.xp, lines, notes, correct, total, improved };
   }, [db, record]);
+}
+
+/** Celebrate rewards one after another: streak, mission, badge, level-up. */
+export function playRewards(notes: string[], startDelay = 0.8) {
+  const seq: (() => void)[] = [];
+  if (notes.some(n => n.includes('streak'))) seq.push(sfx.streak);
+  if (notes.some(n => n.includes('mission'))) seq.push(sfx.coin);
+  if (notes.some(n => n.includes('badge'))) seq.push(sfx.badge);
+  if (notes.some(n => n.includes('Level up'))) seq.push(sfx.levelUp);
+  seq.forEach((f, i) => setTimeout(f, (startDelay + i * 0.9) * 1000));
 }
 
 export function ResultScreen({ title, res, onAgain, onExit, review, extra, studentXp }: {

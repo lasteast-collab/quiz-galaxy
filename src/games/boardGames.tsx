@@ -29,7 +29,7 @@ export function MemoryMatch({ game, vocab, players, onDone }: GameProps) {
       const [a, b] = o.map(x => cards[x]);
       setTimeout(() => {
         if (a.k === b.k) {
-          if (game.settings.sound) sfx.correct();
+          if (game.settings.sound) { sfx.match(); setTimeout(sfx.coin, 180); }
           P.add(P.turn, vq(game, pairs[a.k], 'matching'), true, game.settings.pointsCorrect);
           const nm = [...matched, a.k]; setMatched(nm);
           if (nm.length === pairs.length) setTimeout(() => onDone(P.results()), 600);
@@ -104,7 +104,7 @@ export function LuckyWheel({ game, deck, players, onDone, topicNames = {} }: Gam
   const topicIds = [...new Set(deck.map(q => q.topicId))];
   const segs: Seg[] = useMemo(() => {
     const cols = ['#8b5cf6', '#22d3ee', '#f59e0b', '#ec4899', '#22c55e', '#3b82f6', '#f43f5e', '#a3e635'];
-    const short = (id: string) => { const n = topicNames[id] ?? 'Quiz'; return n.length > 10 ? n.slice(0, 9) + '…' : n; };
+    const short = (id: string) => { const n = topicNames[id] ?? 'Quiz'; if (n.length <= 11) return n; const w = n.split(/\s+/); const last = w[w.length - 1]; return last.length <= 2 ? `${w[0].slice(0, 6)}… ${last}` : n.slice(0, 9) + '…'; };
     const multi = topicIds.length > 1;
     const ts: Seg[] = (topicIds.length ? topicIds : ['any']).slice(0, 4).map((id, k) => ({ label: multi ? short(id) : '❓ Quiz', kind: 'topic', topicId: id, color: cols[k] }));
     while (ts.length < 3) ts.push({ ...ts[0], label: '❓ Quiz', color: cols[ts.length] });
@@ -150,7 +150,7 @@ export function LuckyWheel({ game, deck, players, onDone, topicNames = {} }: Gam
           <div className="wheel-wrap">
             <div className="wheel-pointer" />
             <div className="wheel" style={{ background: grad, transform: `rotate(${rot}deg)` }}>
-              {segs.map((s, k) => <div key={k} style={{ position: 'absolute', inset: 0, transform: `rotate(${k * segA + segA / 2}deg)`, display: 'flex', justifyContent: 'center', paddingTop: '9%', fontWeight: 900, fontSize: 'clamp(13px,2.4vw,17px)', textShadow: '0 2px 4px rgba(0,0,0,.6)' }}>{s.label}</div>)}
+              {segs.map((s, k) => <div key={k} style={{ position: 'absolute', inset: 0, pointerEvents: 'none', transform: `rotate(${k * segA + segA / 2}deg)`, display: 'flex', justifyContent: 'center', paddingTop: '9%', fontWeight: 900, fontSize: 'clamp(13px,2.4vw,17px)', textShadow: '0 2px 4px rgba(0,0,0,.6)' }}>{s.label}</div>)}
             </div>
             <button className="wheel-hub" onClick={spin} disabled={spinning || !!q || (landed?.kind === 'bonus') || (landed?.kind === 'double')} aria-label="Spin">🎯</button>
           </div>

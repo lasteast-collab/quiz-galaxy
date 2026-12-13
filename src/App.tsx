@@ -5,11 +5,13 @@ import { Login } from './Login';
 import { StudentShell } from './student/StudentShell';
 import { TeacherShell } from './teacher/TeacherShell';
 import { ConfirmHost } from './components/confirm';
+import { UiSounds } from './components/SoundToggle';
 
 export function App() {
   const { ready, session, toasts } = useStore();
   return (
     <HashRouter>
+      <UiSounds />
       <Planets />
       <Particles />
       <div className="app">

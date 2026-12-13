@@ -2,6 +2,7 @@ import { NavLink, Route, Routes, Link } from 'react-router-dom';
 import { Home as HomeI, BookOpen, Target, Gamepad2, Bot, TrendingUp, Trophy, UserRound } from 'lucide-react';
 import { useStore } from '../store';
 import { Avatar, Logo } from '../components/ui';
+import { SoundToggle } from '../components/SoundToggle';
 import { Home } from './Home';
 import { SubjectsPage, SubjectPage, TopicPage } from './Subjects';
 import { PracticePage, RunSet } from './Practice';
@@ -31,8 +32,9 @@ export function StudentShell() {
       <header className="topbar">
         <Link to="/u" className="brand"><Logo /><span>Quiz Galaxy<small>Galaxy Explorer</small></span></Link>
         <nav className="navlinks">{NAV.map(n => <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => `navlink ${isActive ? 'active' : ''}`}><n.icon />{n.label}</NavLink>)}</nav>
-        <Link to="/u/profile" className="row" style={{ textDecoration: 'none', color: 'inherit', gap: 8, marginLeft: 'auto' }}>
-          <div style={{ textAlign: 'right' }} className="small"><b>{me.name}</b><div className="tiny muted">Lvl {levelFor(me.xp)} · {me.xp} XP</div></div>
+        <div style={{ marginLeft: 'auto' }}><SoundToggle /></div>
+        <Link to="/u/profile" className="row" style={{ textDecoration: 'none', color: 'inherit', gap: 8 }}>
+          <div style={{ textAlign: 'right' }} className="small me-text"><b>{me.name}</b><div className="tiny muted">Lvl {levelFor(me.xp)} · {me.xp} XP</div></div>
           <Avatar s={me} />
         </Link>
       </header>

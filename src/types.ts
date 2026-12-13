@@ -153,6 +153,7 @@ export interface AppSettings {
   competitionTemplates: GameTemplate[];
   aiEnabled: boolean;
   aiRequireSources: boolean;
+  contentVersion?: number; // starter-content version, for safe upgrades
 }
 
 export interface Db {

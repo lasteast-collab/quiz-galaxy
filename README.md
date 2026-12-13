@@ -68,7 +68,8 @@ Other scripts:
    VITE_SUPABASE_ANON_KEY=eyJhbGciOi...
    ```
    The anon key is designed to be public. Security comes from RLS and authentication.
-7. `npm run dev`, then sign in as the teacher. The dashboard offers **Load starter content** (3 subjects, 5 topics, 33 questions, 10 games), or you can start empty.
+7. `npm run dev`, then sign in as the teacher. The dashboard offers **Load starter content**, or you can start empty. The starter content has three subjects. English has 5 workbook topics (Present Simple, What's the time? & timetable, Word Practice 1, New Words 1, New Words 2), 127 questions, 15 exercise sets and a test. Mathematics and Science have sample topics, and 13 games are ready to play.
+   If you loaded starter content before the workbook English was added, *Settings* shows **Update English content**. It replaces the old sample English exercises and keeps student history.
 
 **Moving from Demo Mode to Supabase:** in Demo Mode, use *Settings → Download full backup*. After connecting Supabase, sign in as the teacher and use *Settings → Restore from backup*.
 
@@ -142,6 +143,14 @@ How the AI behaves:
 - See per-game results
 
 **AI.** Tutor chat with quick actions (explain, simplify, example, hint, quiz me, what to revise). AI Question Generator with review. "Why was I wrong?" explanations. Personalised recommendations from performance data.
+
+**Sound.** Every sound is synthesised in the browser, with no audio files:
+- Taps, page changes and picking or dropping items
+- Matching pairs, correct and wrong answers, and timer ticks in the last 5 seconds
+- Unlocking doors, boss hits, wheel spins, streaks, missions, badges, level-ups and wins
+- Tapping Nova the owl makes her hoot
+
+A speaker button in the top bar mutes everything for that viewer, and each game also has its own sound setting.
 
 **Gamification.**
 - XP for finishing, correct answers (weighted by difficulty), personal bests, daily missions, streaks and two-player matches. Both players earn XP; winners get a bonus.

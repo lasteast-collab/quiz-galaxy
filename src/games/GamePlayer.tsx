@@ -1,5 +1,5 @@
 import { askConfirm } from '../components/confirm';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { X, Volume2, VolumeX, Users, User } from 'lucide-react';
 import type { Db, Game } from '../types';
 import { useStore } from '../store';
@@ -9,7 +9,8 @@ import { QuizBattle, KnowledgeRace, Survival, BossBattle, EscapeRoom } from './q
 import { MemoryMatch, WordMaster, LuckyWheel, BrainJeopardy, MysteryChallenge } from './boardGames';
 import { useFinish, type FinishResult } from '../engine/finish';
 import { Avatar, Confetti, InlineAvatar, Mascot } from '../components/ui';
-import { setSoundEnabled, sfx } from '../lib/sound';
+import { setGameSound, sfx } from '../lib/sound';
+import { playRewards } from '../engine/finish';
 
 export function canDuo(db: Db, g: Game) {
   return tmeta(g.template).supportsDuo && g.competitive && g.settings.mode !== 'single' && db.settings.competitionTemplates.includes(g.template) && db.students.length > 1;
@@ -44,7 +45,8 @@ export function GamePlayer({ game, onExit, preview }: { game: Game; onExit: () =
   const deck = useMemo(() => buildDeck(db, game, { sortByDifficulty: game.template === 'boss_battle', limit: ['brain_jeopardy', 'lucky_wheel', 'knowledge_race', 'escape_room', 'survival', 'mystery_challenge'].includes(game.template) ? 40 : undefined }), [db.questions, game, round]);
   const vocab = useMemo(() => buildVocab(db, game), [db.topics, db.questions, game, round]);
   const topicNames = Object.fromEntries(db.topics.map(t => [t.id, t.title]));
-  setSoundEnabled(sound);
+  useEffect(() => { setGameSound(sound); return () => setGameSound(true); }, [sound]);
+  useEffect(() => { if (players) sfx.start(); }, [players]);
 
   const self: Player = me ?? { id: 'preview', name: 'Preview', avatar: '🧪', color: '#64748b' };
   const others = db.students.filter(s => s.id !== self.id);
@@ -63,7 +65,8 @@ export function GamePlayer({ game, onExit, preview }: { game: Game; onExit: () =
       });
       out.push({ r, f });
     }
-    if (sound) (winners.length || !duo ? sfx.win() : sfx.lose());
+    winners.length || !duo ? sfx.win() : sfx.lose();
+    playRewards(out.flatMap(o => o.f?.notes ?? []), 1.1);
     setResults(out);
   };
 

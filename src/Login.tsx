@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { sfx } from './lib/sound';
 import { Delete, ShieldCheck } from 'lucide-react';
 import { useStore } from './store';
 import { repo } from './data/repo';
@@ -41,10 +42,10 @@ function PinLogin() {
   const [who, setWho] = useState<string | null>(null);
   const [pin, setPin] = useState(''); const [err, setErr] = useState('');
   const submit = async (p: string) => {
-    try { await loginLocal(who === 'teacher' ? 'teacher' : 'student', p, who === 'teacher' ? undefined : who!); }
-    catch (e) { setErr((e as Error).message.replace('PIN', 'passcode')); setPin(''); }
+    try { await loginLocal(who === 'teacher' ? 'teacher' : 'student', p, who === 'teacher' ? undefined : who!); sfx.start(); }
+    catch (e) { sfx.wrong(); setErr((e as Error).message.replace('PIN', 'passcode')); setPin(''); }
   };
-  const press = (d: string) => { setErr(''); const p = (pin + d).slice(0, 4); setPin(p); if (p.length === 4) setTimeout(() => submit(p), 120); };
+  const press = (d: string) => { sfx.click(); setErr(''); const p = (pin + d).slice(0, 4); setPin(p); if (p.length === 4) setTimeout(() => submit(p), 120); };
   return (
     <>
       <div className="demo-banner" style={{ maxWidth: 640 }}>🧪 <span><b>Demo Mode</b> — data is saved in this browser only. Connect Supabase (see README) for permanent, secure records and real AI.<br /><span className="tiny">Demo passcodes: Aya 1111 · Dareen 2222 · Teacher 0000 — change yours any time in Profile (students) or Settings (teacher).</span></span></div>
