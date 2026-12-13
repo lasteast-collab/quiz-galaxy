@@ -7,6 +7,7 @@ import { tmeta } from '../games/meta';
 import { GamePlayer, canDuo } from '../games/GamePlayer';
 import { bestScore, weeklyXp } from '../lib/analytics';
 import { fmtDate } from '../lib/util';
+import { cleanCode } from '../lib/live';
 
 export function GameZone() {
   const { db, me } = useStore(); const nav = useNavigate();
@@ -39,6 +40,7 @@ export function GameZone() {
 
 function Arena() {
   const { db, me } = useStore(); const nav = useNavigate();
+  const [code, setCode] = useState('');
   const st = db.students;
   const board = st.map(s => ({ s, xp: weeklyXp(db, s.id) })).sort((a, b) => b.xp - a.xp);
   const battles = db.activity.filter(a => a.kind === 'battle').sort((a, b) => b.at - a.at);
@@ -62,6 +64,10 @@ function Arena() {
           <p className="small muted mt" style={{ textAlign: 'center' }}>{Math.floor(battles.length / 2)} matches played together</p>
         </div>
       </div>
+      <form className="card glow row wrap between" onSubmit={e => { e.preventDefault(); if (cleanCode(code).length === 4) nav(`/u/live/${cleanCode(code)}`); }}>
+        <div><h3 style={{ margin: 0 }}>⚡ Live duel</h3><p className="small muted">Pick any 👥 game and press <b>Live challenge</b> — or join a friend's room with their code.</p></div>
+        <div className="row"><input className="input" style={{ width: 130, textAlign: 'center', fontSize: 22, letterSpacing: 6, textTransform: 'uppercase', fontWeight: 900 }} maxLength={4} placeholder="CODE" aria-label="Room code" value={code} onChange={e => setCode(cleanCode(e.target.value))} /><button className="btn hot" disabled={code.length !== 4}>Join</button></div>
+      </form>
       <div className="card">
         <h3>🎯 Friendly challenges</h3>
         {challenges.length ? <div className="list">{challenges.map(c => <div key={c.g.id} className="list-item clickable" onClick={() => nav(`/u/games/${c.g.id}`)}><span style={{ fontSize: 22 }}>{tmeta(c.g.template).icon}</span><div className="grow"><b>{other!.name} scored {c.theirs} in {c.g.name}</b><div className="tiny muted">{c.mine === null ? 'You haven\'t played it yet' : `Your best: ${c.mine}`} — can you beat it?</div></div><span className="chip warn">Accept →</span></div>)}</div>

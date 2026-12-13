@@ -28,6 +28,8 @@ With no Supabase credentials the app runs in **Demo Mode**:
 
 Demo Mode is for trying the app. **For real use, connect Supabase** (below) so records are permanent, private and protected by real authentication.
 
+**Deploy to Netlify:** `netlify.toml` is included (build `npm run build`, publish `dist`). Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in *Site configuration → Environment variables*, then redeploy. Without them the site runs in Demo Mode.
+
 Other scripts:
 
 | Command | What it does |
@@ -151,6 +153,14 @@ How the AI behaves:
 - Tapping Nova the alien makes her say hello
 
 A speaker button in the top bar mutes everything for that viewer, and each game also has its own sound setting.
+
+**Live challenge.** In any two-player game, **⚡ Live challenge** starts a duel where each student plays at the same time on her own phone or computer.
+- **Starting it:** the other student gets a pop-up invite anywhere in Galaxy Explorer, or joins with the 4-letter room code in *Game Zone → Arena*.
+- **Playing:** both see the same question at the same moment, with live scores and progress. Each player's result and XP are saved on her own account.
+- **Connection:**
+  - With Supabase connected, the duel runs over the internet (Supabase Realtime).
+  - In the hosted Claude demo, it uses that page's live room.
+  - In plain Demo Mode, it only connects two tabs of the same browser, which is useful for testing.
 
 **Gamification.**
 - XP for finishing, correct answers (weighted by difficulty), personal bests, daily missions, streaks and two-player matches. Both players earn XP; winners get a bonus.

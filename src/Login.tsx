@@ -46,14 +46,13 @@ function PinLogin() {
   const press = (d: string) => { sfx.click(); setErr(''); const p = (pin + d).slice(0, 4); setPin(p); if (p.length === 4) setTimeout(() => submit(p), 120); };
   return (
     <>
-      <div className="demo-banner" style={{ maxWidth: 640 }}>🧪 <span><b>Demo Mode</b> — data is saved in this browser only. Connect Supabase (see README) for permanent, secure records and real AI.<br /><span className="tiny">Demo passcodes: Aya 1111 · Dareen 2222 · Teacher 0000 — change yours any time in Profile (students) or Settings (teacher).</span></span></div>
+      <div className="demo-banner" style={{ maxWidth: 640 }}>🧪 <span><b>Demo Mode</b> — data is saved in this browser only. Connect Supabase (see README) for permanent, secure records and real AI.<br /><span className="tiny">Demo passcodes: Aya 1111 · Dareen 2222 · Mission Control 0000 — change yours any time in Profile (students) or Settings (teacher).</span></span></div>
       <div className="row wrap" style={{ justifyContent: 'center', gap: 16 }}>
         {db.students.map(s => <button key={s.id} className={`who ${who === s.id ? 'on' : ''}`} onClick={() => { setWho(s.id); setPin(''); setErr(''); }}><Avatar s={s} size="lg" /><b style={{ fontSize: 20 }}>{s.name}</b><span className="tiny muted">Student</span></button>)}
-        <button className={`who ${who === 'teacher' ? 'on' : ''}`} onClick={() => { setWho('teacher'); setPin(''); setErr(''); }}><div className="avatar lg" style={{ '--c': '#334155' } as React.CSSProperties}><ShieldCheck size={40} /></div><b style={{ fontSize: 20 }}>{db.settings.teacherName}</b><span className="tiny muted">Mission Control</span></button>
       </div>
       {who && (
         <div className="card glow col fade-in" style={{ alignItems: 'center', width: 'min(340px,100%)' }}>
-          <b>Enter your 4-digit passcode</b>
+          <b>{who === 'teacher' ? '🛰️ Mission Control passcode' : 'Enter your 4-digit passcode'}</b>
           <div className="pin-dots">{[0, 1, 2, 3].map(i => <i key={i} className={i < pin.length ? 'f' : ''} />)}</div>
           {err && <span className="chip err">{err}</span>}
           <div className="keypad">
@@ -63,6 +62,9 @@ function PinLogin() {
           <input className="input" style={{ position: 'absolute', opacity: 0, width: 1, height: 1 }} aria-label="Passcode" inputMode="numeric" autoFocus value={pin} onChange={e => { const v = e.target.value.replace(/\D/g, '').slice(0, 4); setPin(v); if (v.length === 4) submit(v); }} />
         </div>
       )}
+      <button className={`mission-link ${who === 'teacher' ? 'on' : ''}`} onClick={() => { setWho('teacher'); setPin(''); setErr(''); }}>
+        <ShieldCheck size={15} /> Mission Control
+      </button>
     </>
   );
 }

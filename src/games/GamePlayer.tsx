@@ -1,5 +1,7 @@
 import { askConfirm } from '../components/confirm';
 import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { newCode } from '../lib/live';
 import { X, Volume2, VolumeX, Users, User } from 'lucide-react';
 import type { Db, Game } from '../types';
 import { useStore } from '../store';
@@ -35,6 +37,7 @@ function Template(p: GameProps & { topicNames: Record<string, string> }) {
 export function GamePlayer({ game, onExit, preview }: { game: Game; onExit: () => void; preview?: boolean }) {
   const { db, me } = useStore();
   const finish = useFinish();
+  const nav = useNavigate();
   const m = tmeta(game.template);
   const [sound, setSound] = useState(game.settings.sound);
   const [players, setPlayers] = useState<Player[] | null>(null);
@@ -96,7 +99,10 @@ export function GamePlayer({ game, onExit, preview }: { game: Game; onExit: () =
           {duoAllowed && (preview ? [{ id: 'preview2', name: 'Player 2', avatar: '🎮', color: '#0ea5e9' }] : others).map(o => (
             <button key={o.id} className="btn hot lg block" onClick={() => setPlayers([self, o])}><Users /> Challenge {o.name} <InlineAvatar a={o.avatar} /></button>
           ))}
-          {duoAllowed && <p className="small muted" style={{ textAlign: 'center' }}>Two-player games are played on this device, taking turns. Hand over the screen when it says “Your turn!”.</p>}
+          {duoAllowed && !preview && me && others.map(o => (
+            <button key={'live' + o.id} className="btn primary lg block" onClick={() => nav(`/u/live/${newCode()}?host=1&game=${game.id}&to=${o.id}`)}>⚡ Live challenge {o.name} <span className="small" style={{ opacity: .85 }}>· on their own device</span></button>
+          ))}
+          {duoAllowed && <p className="small muted" style={{ textAlign: 'center' }}><b>Challenge</b> = take turns on this device. <b>Live challenge</b> = both play at the same time, each on your own phone or computer.</p>}
           {!duoAllowed && game.settings.mode !== 'single' && m.supportsDuo && <p className="tiny dim" style={{ textAlign: 'center' }}>Your teacher has set this game to solo play.</p>}
         </div>
       </div>
