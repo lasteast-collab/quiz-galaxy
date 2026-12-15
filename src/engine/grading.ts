@@ -13,7 +13,8 @@ export const TYPE_ICONS: Record<QuestionType, string> = {
   short: '💬', image: '🖼️', reading: '📖', math: '➗', open: '📝',
 };
 
-export const norm = (s: string) => s.toLowerCase().normalize('NFKC').replace(/[.!?,;:"'’]+$/g, '').replace(/\s+/g, ' ').trim();
+export const norm = (s: string) => s.toLowerCase().normalize('NFKC')
+  .replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/[؟،؛]+$/g, '').replace(/[.!?,;:"'’]+$/g, '').replace(/\s+/g, ' ').trim();
 
 export function blanksOf(text = '') { return [...text.matchAll(/\[\[(.+?)\]\]/g)].map(m => m[1].split('|').map(norm)); }
 

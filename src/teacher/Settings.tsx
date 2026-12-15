@@ -11,16 +11,18 @@ import { downloadFile, readFileText, todayStr } from '../lib/util';
 import { exportReport } from './Analytics';
 import { makeSeed, defaultGameSettings } from '../data/seed';
 import { applyEnglishUpdate, ENGLISH_CONTENT_VERSION } from '../data/english';
+import { applyScienceUpdate, SCIENCE_CONTENT_VERSION } from '../data/science';
 import type { Db } from '../types';
 
 export function SettingsPage() {
   const { db, saveSettings, restore, toast, save, remove } = useStore();
   const [updating, setUpdating] = useState(false);
   const updateEnglish = async () => {
-    if (!(await askConfirm('Replace the old English sample exercises with the workbook exercises (Present Simple, time, New Words)? Student history is kept.', false))) return;
+    const needEn = (db.settings.contentVersion ?? 1) < ENGLISH_CONTENT_VERSION;
+    if (!(await askConfirm(needEn ? 'Add the new workbook content? Old English sample exercises are replaced by the workbook exercises, and the Science chapter on electrical energy is added. Student history is kept.' : 'Add the Science chapter on electrical energy (5 topics, exercises, a test and games)? Nothing you made is removed.', false))) return;
     setUpdating(true);
     try {
-      const next = applyEnglishUpdate(db, defaultGameSettings);
+      const next = applyScienceUpdate(needEn ? applyEnglishUpdate(db, defaultGameSettings) : db, defaultGameSettings);
       const kinds = [['topic', 'topics'], ['question', 'questions'], ['set', 'sets'], ['game', 'games']] as const;
       for (const [kind, key] of kinds) {
         const keep = new Set((next[key] as { id: string }[]).map(x => x.id));
@@ -28,8 +30,8 @@ export function SettingsPage() {
         for (const it of next[key] as { id: string }[]) { const before = (db[key] as { id: string }[]).find(x => x.id === it.id); if (!before || JSON.stringify(before) !== JSON.stringify(it)) await save(kind, it); }
       }
       for (const sub of next.subjects) { const before = db.subjects.find(x => x.id === sub.id); if (before && before.description !== sub.description) await save('subject', sub); }
-      await saveSettings({ ...db.settings, contentVersion: ENGLISH_CONTENT_VERSION });
-      toast('English content updated ✅');
+      await saveSettings({ ...db.settings, contentVersion: SCIENCE_CONTENT_VERSION });
+      toast('Content updated ✅');
     } catch (e) { toast((e as Error).message, 'err'); }
     setUpdating(false);
   };
@@ -64,9 +66,9 @@ export function SettingsPage() {
           <button className="btn primary" style={{ alignSelf: 'flex-start' }} onClick={async () => { await saveSettings({ ...s, teacherPin: db.settings.teacherPin }); toast('Settings saved'); }}>Save AI settings</button>
         </div>
       </div>
-      {(db.settings.contentVersion ?? 1) < ENGLISH_CONTENT_VERSION && db.subjects.some(x => x.id === 's_en') && <div className="card row between wrap" style={{ borderColor: 'var(--cyan)' }}>
-        <div><h3>📘 New English exercises available</h3><p className="small muted">Built from your workbook pages: Present Simple, What\'s the time?, the train timetable and the New Words lists. Replaces the old sample English exercises; student history is kept.</p></div>
-        <button className="btn primary" disabled={updating} onClick={updateEnglish}>{updating ? 'Updating…' : 'Update English content'}</button>
+      {(db.settings.contentVersion ?? 1) < SCIENCE_CONTENT_VERSION && <div className="card row between wrap" style={{ borderColor: 'var(--cyan)' }}>
+        <div><h3>📘 New exercises available</h3><p className="small muted">Built from your pages: {(db.settings.contentVersion ?? 1) < ENGLISH_CONTENT_VERSION ? 'English workbook (Present Simple, time, New Words) and ' : ''}Science chapter 3 – electrical energy. Student history is kept.</p></div>
+        <button className="btn primary" disabled={updating} onClick={updateEnglish}>{updating ? 'Updating…' : 'Add new content'}</button>
       </div>}
       <div className="card"><ChangePasscode who="teacher" /></div>
       <div className="card col">

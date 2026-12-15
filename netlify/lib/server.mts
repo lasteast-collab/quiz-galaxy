@@ -1,7 +1,8 @@
 // Shared helpers for the Galaxy Quiz API functions (not a function itself).
 import { getDatabase } from "@netlify/database"
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto"
-import { makeSeed } from "../../src/data/seed"
+import { makeSeed, defaultGameSettings } from "../../src/data/seed"
+import { scienceTopics, scienceQuestions, scienceSets, scienceGames, SCIENCE_CONTENT_VERSION } from "../../src/data/science"
 
 export const db = getDatabase()
 export type Session = { role: "teacher" } | { role: "student"; studentId: string }
@@ -72,5 +73,26 @@ export async function ensureSeeded() {
       await client.query("COMMIT")
     } catch (e) { await client.query("ROLLBACK"); await db.sql`DELETE FROM meta WHERE key = 'seeded'`; throw e } finally { client.release() }
   }
+  await ensureContentPacks()
   seeded = true
+}
+
+/** Content packs added after a site was first seeded: each is added once, never overwriting the teacher's edits. */
+async function ensureContentPacks() {
+  const claim = await db.sql`INSERT INTO meta (key, value) VALUES ('pack_science_electricity', ${JSON.stringify({ at: new Date().toISOString() })}::jsonb) ON CONFLICT (key) DO NOTHING RETURNING key`
+  if (!claim.length) return
+  try {
+    const hasScience = await db.sql`SELECT 1 FROM items WHERE id = 's_sci' AND kind = 'subject'`
+    if (hasScience.length) {
+      const client = await db.pool.connect()
+      try {
+        await client.query("BEGIN")
+        const kinds = [["topic", scienceTopics], ["question", scienceQuestions], ["set", scienceSets], ["game", scienceGames(defaultGameSettings)]] as const
+        for (const [kind, list] of kinds) for (const it of list as { id: string }[])
+          await client.query("INSERT INTO items (id, kind, data) VALUES ($1, $2, $3::jsonb) ON CONFLICT (id) DO NOTHING", [it.id, kind, JSON.stringify(it)])
+        await client.query("UPDATE meta SET value = jsonb_set(value, '{contentVersion}', to_jsonb(GREATEST(COALESCE((value->>'contentVersion')::int, 1), $1::int))) WHERE key = 'settings'", [SCIENCE_CONTENT_VERSION])
+        await client.query("COMMIT")
+      } catch (e) { await client.query("ROLLBACK"); throw e } finally { client.release() }
+    }
+  } catch (e) { await db.sql`DELETE FROM meta WHERE key = 'pack_science_electricity'`; throw e }
 }

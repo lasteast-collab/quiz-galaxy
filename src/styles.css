@@ -441,3 +441,5 @@ select.input option { background: #14104a; }
 .keypad button:active { background: rgba(34,211,238,.25); }
 .spin { animation: rot 1s linear infinite; } @keyframes rot { to { transform: rotate(360deg); } }
 .fade-in { animation: pop .35s; }
+/* Arabic / Hebrew content: each paragraph takes its direction from its own text, so RTL questions read right-to-left. */
+p, h1, h2, h3, h4, li, label, td, th, input, textarea, button, .q-prompt, .md, .bubble, .chip, .opt, .gc-body b, .gc-body span, .passage, .topic-row b, .muted, .small, .tiny { unicode-bidi: plaintext; }

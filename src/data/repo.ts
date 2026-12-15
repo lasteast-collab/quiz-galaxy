@@ -3,6 +3,7 @@ import { get as idbGet, set as idbSet } from 'idb-keyval';
 import type { Activity, AppSettings, Db, Session, Student } from '../types';
 import { makeSeed, defaultGameSettings } from './seed';
 import { applyEnglishUpdate, ENGLISH_CONTENT_VERSION } from './english';
+import { applyScienceUpdate, SCIENCE_CONTENT_VERSION } from './science';
 
 /**
  * Persistence is abstracted behind `Repo` so the UI never talks to storage directly.
@@ -72,6 +73,8 @@ export class LocalRepo implements Repo {
       const st2 = this.db.students.find(s => s.id === 'st_2'); if (st2?.name === 'Darine') st2.name = 'Dareen';
       // Migration: replace the old sample English content with the workbook exercises (history is kept).
       if ((this.db.settings.contentVersion ?? 1) < ENGLISH_CONTENT_VERSION) this.db = applyEnglishUpdate(this.db, defaultGameSettings);
+      // Migration: add the Science chapter on electrical energy.
+      if ((this.db.settings.contentVersion ?? 1) < SCIENCE_CONTENT_VERSION) this.db = applyScienceUpdate(this.db, defaultGameSettings);
       await writeLocal(this.db);
     }
     return structuredClone(this.db);

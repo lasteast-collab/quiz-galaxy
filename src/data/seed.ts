@@ -1,5 +1,6 @@
 import type { Db, Question, GameSettings } from '../types';
-import { englishTopics, englishQuestions, englishSets, englishGames, ENGLISH_CONTENT_VERSION } from './english';
+import { englishTopics, englishQuestions, englishSets, englishGames } from './english';
+import { scienceTopics, scienceQuestions, scienceSets, scienceGames, SCIENCE_CONTENT_VERSION } from './science';
 
 // Starter content so the platform is usable on first launch.
 // Student progress always starts empty — nothing is hardcoded.
@@ -46,7 +47,7 @@ export function makeSeed(): Db {
     settings: {
       teacherName: 'Teacher', teacherPin: '0000',
       competitionTemplates: ['quiz_battle', 'knowledge_race', 'brain_jeopardy', 'lucky_wheel', 'memory_match', 'word_master', 'boss_battle'],
-      aiEnabled: true, aiRequireSources: true, contentVersion: ENGLISH_CONTENT_VERSION,
+      aiEnabled: true, aiRequireSources: true, contentVersion: SCIENCE_CONTENT_VERSION,
     },
     students: [
       { id: 'st_1', name: 'Aya', avatar: '👩‍🚀', color: '#a855f7', pin: '1111', xp: 0, badges: [], streak: 0 },
@@ -55,10 +56,11 @@ export function makeSeed(): Db {
     subjects: [
       { id: 's_en', name: 'English', description: 'Present Simple, telling the time and new words from your workbook.', icon: '📘', color: '#8b5cf6', order: 0, createdAt: now },
       { id: 's_math', name: 'Mathematics', description: 'Numbers, fractions and problem solving.', icon: '🧮', color: '#f59e0b', order: 1, createdAt: now },
-      { id: 's_sci', name: 'Science', description: 'Explore space, nature and how things work.', icon: '🔭', color: '#10b981', order: 2, createdAt: now },
+      { id: 's_sci', name: 'Science', description: 'Space, nature and electrical energy – how things work.', icon: '🔭', color: '#10b981', order: 2, createdAt: now },
     ],
     topics: [
       ...englishTopics,
+      ...scienceTopics,
       { id: 't_math_frac', subjectId: 's_math', title: 'Fractions', chapter: 'Chapter 3', order: 0,
         explanation: 'A fraction shows part of a whole. The bottom number (denominator) says how many equal parts; the top (numerator) says how many we have.',
         notes: '• To add fractions, make the denominators equal first.\n• Simplify by dividing top and bottom by the same number.\n• To find a fraction of a number: divide by the denominator, multiply by the numerator.',
@@ -77,13 +79,15 @@ export function makeSeed(): Db {
         vocabulary: [{ term: 'orbit', definition: 'path around a star or planet' }, { term: 'planet', definition: 'large body orbiting a star' }, { term: 'comet', definition: 'icy body with a glowing tail' }, { term: 'gravity', definition: 'force that pulls objects together' }],
         images: [], materials: [] },
     ],
-    questions: [...englishQuestions, ...questions],
+    questions: [...englishQuestions, ...scienceQuestions, ...questions],
     sets: [
       { id: 'set_1', title: 'Fractions Warm-up', subjectId: 's_math', topicId: 't_math_frac', questionIds: questions.filter(x => x.topicId === 't_math_frac').map(x => x.id), kind: 'exercise', timePerQuestion: 0, assignedTo: ['st_1', 'st_2'], showHints: true, createdAt: now },
       ...englishSets,
+      ...scienceSets,
     ],
     games: [
       ...englishGames(defaultGameSettings),
+      ...scienceGames(defaultGameSettings),
       { id: 'g_1', name: 'Space Quiz Battle', template: 'quiz_battle', subjectId: 's_sci', topicIds: ['t_sci_space'], questionIds: [], settings: { ...defaultGameSettings }, assignedTo: ['st_1', 'st_2'], competitive: true, published: true, createdAt: now },
       { id: 'g_3', name: 'Times-Table Race', template: 'knowledge_race', subjectId: 's_math', topicIds: ['t_math_mult'], questionIds: [], settings: { ...defaultGameSettings, timePerQuestion: 15 }, assignedTo: ['st_1', 'st_2'], competitive: true, published: true, createdAt: now },
       { id: 'g_4', name: 'Fraction Escape Room', template: 'escape_room', subjectId: 's_math', topicIds: ['t_math_frac'], questionIds: [], settings: { ...defaultGameSettings, numQuestions: 5, mode: 'single' }, assignedTo: ['st_1', 'st_2'], competitive: false, published: true, createdAt: now },
